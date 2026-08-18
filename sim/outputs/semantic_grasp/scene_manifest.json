@@ -1,0 +1,13 @@
+{
+  "scene_name": "semantic_grasp",
+  "description": "Phase 4 - Object with tagged sub-parts (knife: handle vs blade) for semantic grasp scoring",
+  "instruction": "Pick up the knife",
+  "instructions": {
+    "unconstrained": "Pick up the knife",
+    "constrained": "Hand me the knife safely"
+  },
+  "degradation": "none",
+  "expected": {
+    "constrained_handle_pct_min": 0.6
+  }
+}

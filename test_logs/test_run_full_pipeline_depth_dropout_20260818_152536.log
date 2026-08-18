@@ -1,0 +1,24 @@
+============================================================
+  FULL PIPELINE TEST: depth_dropout
+  Timestamp: 20260818_152536
+  Confidence Threshold: 0.75
+============================================================
+
+Instruction: "Pick up the glass bottle"
+Degradation: depth_dropout
+Expected Decision: rejected
+Expected Failure Reason: poor depth sensor quality/occlusion
+
+
+----------------------------------------
+  RESULTS
+----------------------------------------
+Decision:   REJECTED
+Confidence: 0.648
+Reason:     Confidence below threshold (0.65 < 0.75) due to poor depth sensor quality/occlusion.
+Top Score:  0.701
+  G_geometric: 0.853
+  G_semantic:  0.549
+  Width:       80.0 mm
+
+Expected: rejected | Got: rejected -> [PASS]

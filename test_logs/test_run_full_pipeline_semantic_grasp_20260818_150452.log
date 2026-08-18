@@ -1,0 +1,6 @@
+--- Running Full Pipeline on semantic_grasp ---
+Pipeline finished.
+Decision Accepted: True
+Confidence: 0.759
+Reason: High confidence (0.76 >= 0.60). Ready for execution.
+Top Grasp Score: 0.635

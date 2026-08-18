@@ -1,0 +1,25 @@
+--- Running Test Case: far_green_block ---
+Instruction: Pick up the green block
+Timestamp: 20260818_143819
+--------------------------------------------------
+--- Starting LangGrasp Pipeline for Instruction: 'Pick up the green block' ---
+[Module 1] Parsed Task: target='Pick up the green block', action='grasp', constraints=['fallback_parsing']
+[Module 1] Detection box: [97.86068725585938, 97.9421615600586, 151.68206787109375, 153.27020263671875] (confidence: 0.89)
+[Module 2] Processed Object Point Cloud: 1296 points, Estimated 6D Centroid: [-0.7082256  -0.41820103  1.8999978 ]
+[Module 3] Generated 10 candidates (Top fused score: 0.56)
+--- Pipeline Finished. Decision: Accepted, Confidence: 0.84 ---
+--- Reason: High confidence (0.84 >= 0.60). Ready for execution. ---
+
+--- Test Results ---
+Decision Accepted: True
+Confidence: 0.84
+Reason: High confidence (0.84 >= 0.60). Ready for execution.
+
+Selected Best Grasp:
+Pose Matrix (4x4):
+ [[ 4.1444571e-05 -8.6405426e-01  5.0339866e-01 -7.5999999e-01]
+ [-0.0000000e+00 -5.0339866e-01 -8.6405426e-01 -3.2933334e-01]
+ [ 1.0000000e+00  3.5810357e-05 -2.0863141e-05  1.9000000e+00]
+ [ 0.0000000e+00  0.0000000e+00  0.0000000e+00  1.0000000e+00]]
+Gripper Width: 20.0 mm
+G_geometric: 0.63, G_semantic: 0.49, Combined Score: 0.56

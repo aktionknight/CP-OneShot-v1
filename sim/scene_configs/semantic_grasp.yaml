@@ -1,0 +1,22 @@
+scene_name: semantic_grasp
+description: "Phase 4 - Object with tagged sub-parts (knife: handle vs blade) for semantic grasp scoring"
+instructions:
+  unconstrained: "Pick up the knife"
+  constrained: "Hand me the knife safely"
+target_object:
+  name: knife
+  body_color: [180, 180, 190]     # Metallic blade
+  handle_color: [100, 60, 30]     # Brown handle
+  position: [320, 240]
+  depth: 0.7
+  body_rect: [280, 220, 380, 240]   # Blade region [x1,y1,x2,y2]
+  handle_rect: [280, 240, 380, 280] # Handle region [x1,y1,x2,y2]
+camera:
+  fx: 525.0
+  fy: 525.0
+  cx: 320.0
+  cy: 240.0
+  width: 640
+  height: 480
+expected:
+  constrained_handle_pct_min: 0.6   # >= 60% of top grasps should land on handle

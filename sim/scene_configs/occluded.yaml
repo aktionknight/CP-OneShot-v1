@@ -1,0 +1,28 @@
+scene_name: occluded
+description: "Phase 5 - Target partially occluded by a blocking object (50% occlusion)"
+instruction: "Pick up the red mug"
+target_object:
+  name: mug
+  color: [220, 50, 50]
+  position: [320, 240]
+  depth: 0.8
+  size: [80, 80]
+occluder:
+  name: box
+  color: [180, 180, 180]  # Gray
+  position: [320, 240]     # Directly overlapping target center
+  depth: 0.5               # Much closer to camera
+  size: [120, 120]         # Large occluder covers most of target
+  occlusion_pct: 0.7
+distractors: []
+camera:
+  fx: 525.0
+  fy: 525.0
+  cx: 320.0
+  cy: 240.0
+  width: 640
+  height: 480
+degradation: occlusion
+expected:
+  decision: rejected
+  failure_reason: "poor depth sensor quality/occlusion"

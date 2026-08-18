@@ -1,0 +1,13 @@
+============================================================
+  FULL PIPELINE TEST: occluded
+  Timestamp: 20260818_152134
+  Confidence Threshold: 0.75
+============================================================
+
+Instruction: "Pick up the red mug"
+Degradation: occlusion
+Expected Decision: rejected
+Expected Failure Reason: poor depth sensor quality/occlusion
+
+
+Pipeline error: 'charmap' codec can't encode characters in position 2-41: character maps to <undefined>

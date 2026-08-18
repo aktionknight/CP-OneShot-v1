@@ -1,0 +1,12 @@
+============================================================
+  FULL PIPELINE TEST: semantic_grasp
+  Timestamp: 20260818_152151
+  Confidence Threshold: 0.75
+============================================================
+
+Instruction: "Pick up the knife"
+Degradation: none
+Expected Decision: unknown
+
+
+Pipeline error: 'charmap' codec can't encode characters in position 2-41: character maps to <undefined>

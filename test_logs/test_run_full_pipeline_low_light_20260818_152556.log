@@ -1,0 +1,24 @@
+============================================================
+  FULL PIPELINE TEST: low_light
+  Timestamp: 20260818_152556
+  Confidence Threshold: 0.75
+============================================================
+
+Instruction: "Pick up the red mug"
+Degradation: low_light
+Expected Decision: rejected
+Expected Failure Reason: low detection confidence
+
+
+----------------------------------------
+  RESULTS
+----------------------------------------
+Decision:   REJECTED
+Confidence: 0.618
+Reason:     Confidence below threshold (0.62 < 0.75) due to inconsistent grasp distribution.
+Top Score:  0.613
+  G_geometric: 0.725
+  G_semantic:  0.501
+  Width:       80.0 mm
+
+Expected: rejected | Got: rejected -> [PASS]

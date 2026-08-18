@@ -1,0 +1,24 @@
+============================================================
+  FULL PIPELINE TEST: occluded
+  Timestamp: 20260818_152614
+  Confidence Threshold: 0.75
+============================================================
+
+Instruction: "Pick up the red mug"
+Degradation: occlusion
+Expected Decision: rejected
+Expected Failure Reason: poor depth sensor quality/occlusion
+
+
+----------------------------------------
+  RESULTS
+----------------------------------------
+Decision:   ACCEPTED
+Confidence: 0.839
+Reason:     High confidence (0.84 >= 0.75). Ready for execution.
+Top Score:  0.623
+  G_geometric: 0.747
+  G_semantic:  0.500
+  Width:       20.0 mm
+
+Expected: rejected | Got: accepted -> [FAIL]

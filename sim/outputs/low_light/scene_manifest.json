@@ -1,0 +1,11 @@
+{
+  "scene_name": "low_light",
+  "description": "Phase 5 - Dim lighting degrades both RGB and detection confidence",
+  "instruction": "Pick up the red mug",
+  "instructions": {},
+  "degradation": "low_light",
+  "expected": {
+    "decision": "rejected",
+    "failure_reason": "low detection confidence"
+  }
+}

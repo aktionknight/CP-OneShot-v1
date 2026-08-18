@@ -1,0 +1,11 @@
+{
+  "scene_name": "occluded",
+  "description": "Phase 5 - Target partially occluded by a blocking object (50% occlusion)",
+  "instruction": "Pick up the red mug",
+  "instructions": {},
+  "degradation": "occlusion",
+  "expected": {
+    "decision": "rejected",
+    "failure_reason": "poor depth sensor quality/occlusion"
+  }
+}

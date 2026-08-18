@@ -1,0 +1,11 @@
+{
+  "scene_name": "custom_test",
+  "description": "Custom scene test: white mug on wooden table",
+  "instruction": "Pick up the white mug by the handle",
+  "blend_file": "scene-1-mug.blend",
+  "target_object": "mug.obj.cleaner.materialmerger.gles",
+  "degradation": "none",
+  "expected": {
+    "decision": "accepted"
+  }
+}

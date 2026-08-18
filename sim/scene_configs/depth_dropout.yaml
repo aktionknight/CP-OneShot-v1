@@ -1,0 +1,22 @@
+scene_name: depth_dropout
+description: "Phase 5 - Simulated depth sensor dropout (shiny/transparent object)"
+instruction: "Pick up the glass bottle"
+target_object:
+  name: bottle
+  color: [200, 220, 240]  # Translucent/light blue
+  position: [320, 240]
+  depth: 0.8
+  size: [50, 120]
+distractors: []
+camera:
+  fx: 525.0
+  fy: 525.0
+  cx: 320.0
+  cy: 240.0
+  width: 640
+  height: 480
+degradation: depth_dropout
+dropout_ratio: 0.9   # 90% of depth pixels in object region are zeroed out
+expected:
+  decision: rejected
+  failure_reason: "poor depth sensor quality/occlusion"

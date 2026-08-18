@@ -1,0 +1,31 @@
+scene_name: basic_pick
+description: "Phase 1 - Basic pick scenario: 1 target object + up to 2 distractors on a table"
+instruction: "Pick up the red mug"
+target_object:
+  name: mug
+  color: [220, 50, 50]  # Red
+  position: [320, 240]   # Center of image
+  depth: 0.8             # meters from camera
+  size: [80, 80]         # pixels width x height
+distractors:
+  - name: bottle
+    color: [50, 50, 220]  # Blue
+    position: [150, 200]
+    depth: 0.9
+    size: [40, 100]
+  - name: bowl
+    color: [50, 180, 50]  # Green
+    position: [480, 280]
+    depth: 1.0
+    size: [90, 50]
+camera:
+  fx: 525.0
+  fy: 525.0
+  cx: 320.0
+  cy: 240.0
+  width: 640
+  height: 480
+expected:
+  detection_iou_min: 0.8
+  mask_iou_min: 0.8
+  decision: accepted

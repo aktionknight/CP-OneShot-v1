@@ -1,0 +1,21 @@
+============================================================
+  FULL PIPELINE TEST: semantic_grasp
+  Timestamp: 20260818_152630
+  Confidence Threshold: 0.75
+============================================================
+
+Instruction: "Pick up the knife"
+Degradation: none
+Expected Decision: unknown
+
+
+----------------------------------------
+  RESULTS
+----------------------------------------
+Decision:   ACCEPTED
+Confidence: 0.870
+Reason:     High confidence (0.87 >= 0.75). Ready for execution.
+Top Score:  0.628
+  G_geometric: 0.749
+  G_semantic:  0.506
+  Width:       20.0 mm

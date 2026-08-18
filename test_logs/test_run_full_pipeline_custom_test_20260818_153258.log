@@ -1,0 +1,23 @@
+============================================================
+  FULL PIPELINE TEST: custom_test
+  Timestamp: 20260818_153258
+  Confidence Threshold: 0.75
+============================================================
+
+Instruction: "Pick up the white mug by the handle"
+Degradation: none
+Expected Decision: accepted
+
+
+----------------------------------------
+  RESULTS
+----------------------------------------
+Decision:   REJECTED
+Confidence: 0.379
+Reason:     Confidence below threshold (0.38 < 0.75) due to poor depth sensor quality/occlusion.
+Top Score:  0.636
+  G_geometric: 0.759
+  G_semantic:  0.512
+  Width:       80.0 mm
+
+Expected: accepted | Got: rejected -> [FAIL]

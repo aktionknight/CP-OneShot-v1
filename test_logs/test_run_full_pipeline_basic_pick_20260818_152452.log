@@ -1,0 +1,23 @@
+============================================================
+  FULL PIPELINE TEST: basic_pick
+  Timestamp: 20260818_152452
+  Confidence Threshold: 0.75
+============================================================
+
+Instruction: "Pick up the red mug"
+Degradation: none
+Expected Decision: accepted
+
+
+----------------------------------------
+  RESULTS
+----------------------------------------
+Decision:   ACCEPTED
+Confidence: 0.864
+Reason:     High confidence (0.86 >= 0.75). Ready for execution.
+Top Score:  0.646
+  G_geometric: 0.786
+  G_semantic:  0.506
+  Width:       20.0 mm
+
+Expected: accepted | Got: accepted -> [PASS]

@@ -1,0 +1,22 @@
+scene_name: low_light
+description: "Phase 5 - Dim lighting degrades both RGB and detection confidence"
+instruction: "Pick up the red mug"
+target_object:
+  name: mug
+  color: [220, 50, 50]
+  position: [320, 240]
+  depth: 0.8
+  size: [80, 80]
+distractors: []
+camera:
+  fx: 525.0
+  fy: 525.0
+  cx: 320.0
+  cy: 240.0
+  width: 640
+  height: 480
+degradation: low_light
+light_factor: 0.05   # Dims the RGB by 95%
+expected:
+  decision: rejected
+  failure_reason: "low detection confidence"

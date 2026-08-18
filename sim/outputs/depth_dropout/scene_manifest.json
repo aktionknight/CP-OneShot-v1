@@ -1,0 +1,11 @@
+{
+  "scene_name": "depth_dropout",
+  "description": "Phase 5 - Simulated depth sensor dropout (shiny/transparent object)",
+  "instruction": "Pick up the glass bottle",
+  "instructions": {},
+  "degradation": "depth_dropout",
+  "expected": {
+    "decision": "rejected",
+    "failure_reason": "poor depth sensor quality/occlusion"
+  }
+}

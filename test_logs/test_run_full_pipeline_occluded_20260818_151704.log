@@ -1,0 +1,6 @@
+--- Running Full Pipeline on occluded ---
+Pipeline finished.
+Decision Accepted: True
+Confidence: 0.797
+Reason: High confidence (0.80 >= 0.60). Ready for execution.
+Top Grasp Score: 0.691

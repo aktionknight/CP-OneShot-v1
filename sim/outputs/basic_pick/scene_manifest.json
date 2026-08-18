@@ -1,0 +1,12 @@
+{
+  "scene_name": "basic_pick",
+  "description": "Phase 1 - Basic pick scenario: 1 target object + up to 2 distractors on a table",
+  "instruction": "Pick up the red mug",
+  "instructions": {},
+  "degradation": "none",
+  "expected": {
+    "detection_iou_min": 0.8,
+    "mask_iou_min": 0.8,
+    "decision": "accepted"
+  }
+}

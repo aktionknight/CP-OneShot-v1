@@ -1,0 +1,12 @@
+============================================================
+  FULL PIPELINE TEST: basic_pick
+  Timestamp: 20260818_152013
+  Confidence Threshold: 0.75
+============================================================
+
+Instruction: "Pick up the red mug"
+Degradation: none
+Expected Decision: accepted
+
+
+Pipeline error: 'charmap' codec can't encode characters in position 2-41: character maps to <undefined>
