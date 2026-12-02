@@ -130,8 +130,6 @@ class InstructionParser:
         """
         if not detections:
             return -1
-        if len(detections) == 1:
-            return 0
 
         api_key = self._resolve_api_key()
         if not api_key:

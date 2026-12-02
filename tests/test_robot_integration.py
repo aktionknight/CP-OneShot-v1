@@ -109,7 +109,9 @@ def test_uncalibrated_missing_targets_and_invalid_depth(scene):
     assert "Too few valid" in pipeline.run(no_depth)[0].reason
 
 
-def test_rank_only_surviving_candidates_with_contrastive_patches(scene):
+def test_rank_only_surviving_candidates_with_part_patches(scene, monkeypatch):
+    monkeypatch.setattr(RobotPipeline, "localize_part", lambda self, *args: None)
+    monkeypatch.setattr("ml_pipeline.robot_pipeline.part_contact_matches", lambda *args: True)
     scene.rgb[:, 41:, 2] = 230
     minus = np.array([.2, -.01, 0])
     plus = np.array([.2, .01, 0])
@@ -137,7 +139,7 @@ def test_rank_only_surviving_candidates_with_contrastive_patches(scene):
               compute_similarity=lambda feature, text: feature * text)
     pipeline = make_pipeline("handle", sampler=lambda _: proposals, clip=clip)
     result, info = pipeline.run(scene, DecisionConfig(threshold=.5))
-    assert prompts == ["the handle of a mug", "the body of a mug"]
+    assert prompts == ["the handle of a mug"]
     assert len(patches) == 2
     assert result.n_candidates_raw == 6 and result.n_candidates_feasible == 2
     assert len(info.rejections) == 4
@@ -152,6 +154,51 @@ def test_rank_only_surviving_candidates_with_contrastive_patches(scene):
     assert supported.best is proposals[0]
     assert supported.n_candidates_feasible == 2 and len(info.ranked) == 1
     assert "consistent target depth" in info.rejections[-1]
+
+
+def test_singleton_can_abstain_after_shortlist_validation(scene):
+    target = {"bbox": [20, 20, 60, 60], "label": "mug", "confidence": .85}
+    malformed = {"bbox": [1, 2], "confidence": .99}
+
+    def verify(rgb, instruction, detections):
+        assert len(detections) == 1
+        return -1
+
+    pipeline = make_pipeline(
+        detector=NS(detect=lambda *_: [malformed] * 3 + [target, target]),
+        parser=NS(parse=lambda _: ParsedTask("mug", "pick"), disambiguate=verify),
+    )
+    result, _ = pipeline.run(scene, DecisionConfig(threshold=.5))
+    assert not result.accepted and "did not match" in result.reason
+
+
+def test_avoid_part_is_mandatory_at_zero_semantic_weight(scene):
+    grasp = GraspCandidate(np.array([.2, 0, .05]), np.array([1., 0, 0]), .02,
+                           g_geometric=.9)
+    queries = []
+
+    def detect(rgb, task):
+        queries.append(task.target_object_description)
+        box = [49, 33, 56, 47] if "handle" in queries[-1] else [20, 20, 60, 60]
+        return [{"bbox": box, "label": queries[-1], "confidence": .9}]
+
+    def segment(rgb, boxes, depth):
+        x0, y0, x1, y1 = map(int, boxes[0])
+        mask = np.zeros(depth.shape, dtype=bool)
+        mask[y0:y1, x0:x1] = True
+        return [mask]
+
+    pipeline = make_pipeline(
+        sampler=lambda _: [grasp], detector=NS(detect=detect), segmenter=NS(segment=segment),
+        parser=NS(parse=lambda _: ParsedTask("mug", "pick", avoid_part="handle")),
+    )
+    result, _ = pipeline.run(scene, DecisionConfig(1, 0, .5))
+    assert queries == ["mug", "handle of a mug"]
+    assert not result.accepted and "two supported contacts" in result.reason
+    parent_mask = segment(scene.rgb, [[20, 20, 60, 60]], scene.depth)[0]
+    pipeline.segmenter = NS(segment=lambda *_: [parent_mask])
+    unresolved, _ = pipeline.run(scene, DecisionConfig(1, 0, .5))
+    assert not unresolved.accepted and "Could not localize part" in unresolved.reason
 
 
 def test_calibration_fit_uses_distinct_holdout_observations(tmp_path):

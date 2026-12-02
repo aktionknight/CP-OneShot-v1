@@ -95,12 +95,9 @@ class ParsedTask:
         Returning (positive, negative) rather than the raw instruction is the
         single most important change to the scorer. See report section 5.
         """
-        if self.target_part:
-            pos = f"the {self.target_part} of a {self.target_object}"
-            neg = (f"the {self.avoid_part} of a {self.target_object}"
-                   if self.avoid_part else f"the body of a {self.target_object}")
-            return pos, neg
-        return None, None
+        pos = f"the {self.target_part} of a {self.target_object}" if self.target_part else None
+        neg = f"the {self.avoid_part} of a {self.target_object}" if self.avoid_part else None
+        return pos, neg
 
 
 @dataclass

@@ -1,6 +1,6 @@
 """Shared inference for calibrated capture and replay, independent of ROS."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from time import perf_counter
 
 import numpy as np
@@ -26,6 +26,7 @@ MODEL_RECIPE = {
     "segmenter": "facebook/sam2.1-hiera-tiny",
     "scorer": "openai/clip-vit-base-patch32",
     "geometry": "side-sampler-v1",
+    "grounding": "verified-instance-and-part-mask-v1",
 }
 
 
@@ -109,9 +110,10 @@ def rank_grasps(candidates, scene, rgb, task, detection, clip, config):
         grasp.g_semantic_raw = 0.0
         grasp.patch_uv = None
     positive, negative = task.part_prompts()
-    if not positive or not config.beta:
+    if not (positive or negative) or not config.beta:
         return score_candidates(candidates, config.alpha, config.beta), []
-    target, avoid = clip.encode_text(positive), clip.encode_text(negative)
+    target = clip.encode_text(positive) if positive else None
+    avoid = clip.encode_text(negative) if negative else None
     scorable, rejected = [], []
     for grasp in candidates:
         try:
@@ -120,13 +122,68 @@ def rank_grasps(candidates, scene, rgb, task, detection, clip, config):
             rejected.append(str(exc))
             continue
         features = clip.encode_image(patch)
-        margin = clip.compute_similarity(features, target) - clip.compute_similarity(features, avoid)
+        margin = (clip.compute_similarity(features, target) if target is not None else 0)
+        margin -= clip.compute_similarity(features, avoid) if avoid is not None else 0
         if not np.isfinite(margin):
             raise ValueError("CLIP produced a nonfinite similarity margin")
         grasp.g_semantic_raw = float(margin)
         grasp.patch_uv = uv
         scorable.append(grasp)
     return score_candidates(scorable, config.alpha, config.beta), rejected
+
+
+def shortlist(detections, shape):
+    height, width = shape[:2]
+    valid = []
+    for detection in detections:
+        try:
+            box = np.asarray(detection["bbox"], dtype=float)
+            score = float(detection["confidence"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if box.shape != (4,) or not np.isfinite(box).all() or not 0 <= score <= 1:
+            continue
+        x0, y0, x1, y1 = np.clip(box, 0, [width, height, width, height])
+        if x0 < x1 and y0 < y1:
+            valid.append({**detection, "bbox": tuple(map(float, (x0, y0, x1, y1))), "confidence": score})
+    unique = []
+    for detection in sorted(valid, key=lambda d: d["confidence"], reverse=True):
+        box = np.array(detection["bbox"])
+        area = np.prod(box[2:] - box[:2])
+        for previous in unique:
+            other = np.array(previous["bbox"])
+            overlap = np.prod(np.maximum(0, np.minimum(box[2:], other[2:]) - np.maximum(box[:2], other[:2])))
+            if overlap >= 0.8 * (area + np.prod(other[2:] - other[:2]) - overlap):
+                break
+        else:
+            unique.append(detection)
+        if len(unique) == 3:
+            break
+    return unique
+
+
+def part_contact_matches(grasp, scene, object_mask, required, forbidden):
+    up = np.array([0., 0., 1.])
+    lateral = np.cross(up, grasp.approach_base)
+    lateral /= np.linalg.norm(lateral)
+    jaw = np.cos(grasp.roll_rad) * lateral + np.sin(grasp.roll_rad) * np.cross(grasp.approach_base, lateral)
+    rotation = scene.T_base_cam[:3, :3]
+    offset = scene.T_base_cam[:3, 3]
+    height, width = object_mask.shape
+    for sign in (-1, 1):
+        contact = grasp.position_base + sign * grasp.width_m / 2 * jaw
+        point = rotation.T @ (contact - offset)
+        if point[2] <= 0:
+            return False
+        x, y = np.rint(project_pixel(point, scene)).astype(int)
+        if not (0 <= x < width and 0 <= y < height and object_mask[y, x]):
+            return False
+        depth = scene.depth[y, x]
+        if not np.isfinite(depth) or depth <= 0 or abs(depth - point[2]) > 0.015:
+            return False
+        if (required is not None and not required[y, x]) or (forbidden is not None and forbidden[y, x]):
+            return False
+    return True
 
 
 def _has_keyword(constraints, keywords):
@@ -183,6 +240,29 @@ class RobotPipeline:
         self.sampler = sampler
         self.pose_estimator = pose_estimator
 
+    def localize_part(self, scene, rgb, parsed, target, part):
+        query = replace(parsed, target_object_description=f"{part} of a {parsed.target_object_description}")
+        detections = shortlist(self.detector.detect(rgb, query), rgb.shape)
+        for detection in detections:
+            x0, y0, x1, y1 = detection["bbox"]
+            region = np.s_[int(y0):int(np.ceil(y1)), int(x0):int(np.ceil(x1))]
+            if not target.mask[region].any():
+                continue
+            masks = self.segmenter.segment(rgb, [list(detection["bbox"])], scene.depth)
+            if not masks:
+                continue
+            mask = np.asarray(masks[0], dtype=bool)
+            if mask.shape != target.mask.shape or not mask.any():
+                continue
+            inside = mask & target.mask
+            if inside.sum() < 0.8 * mask.sum() or np.array_equal(inside, target.mask):
+                continue
+            localized = np.zeros_like(inside)
+            localized[region] = inside[region]
+            if localized.any():
+                return localized
+        raise ValueError(f"Could not localize part '{part}' on selected object")
+
     def run(self, scene: SceneInput, config: DecisionConfig = DecisionConfig()):
         validate_scene(scene)
         rgb = scene.rgb[..., ::-1].copy()
@@ -221,19 +301,12 @@ class RobotPipeline:
             detections = stage("detect", self.detector.detect, rgb, parsed)
             if not detections:
                 return finish("No target object detected")
-            ranked_boxes = sorted(detections, key=lambda d: d["confidence"], reverse=True)[:3]
-            valid_detections = []
-            for det in ranked_boxes:
-                box = tuple(map(float, det["bbox"]))
-                if (len(box) == 4 and np.isfinite(box).all()
-                        and np.isfinite(det["confidence"])
-                        and box[0] < box[2] and box[1] < box[3]):
-                    valid_detections.append({**det, "bbox": box})
+            valid_detections = shortlist(detections, rgb.shape)
             if not valid_detections:
                 return finish("Invalid target bounding box")
             diagnostics.candidate_detections = valid_detections
             selected = valid_detections[0]
-            if len(valid_detections) > 1 and hasattr(self.parser, "disambiguate"):
+            if hasattr(self.parser, "disambiguate"):
                 choice = stage("disambiguate", self.parser.disambiguate, rgb, scene.instruction, valid_detections)
                 if choice == -1:
                     return finish("Target object did not match any detected candidate")
@@ -278,6 +351,16 @@ class RobotPipeline:
             )
             if not feasible:
                 return finish()
+            if task.target_part or task.avoid_part:
+                required = (stage("target_part", self.localize_part, scene, rgb, parsed, target, task.target_part)
+                            if task.target_part else None)
+                forbidden = (stage("avoid_part", self.localize_part, scene, rgb, parsed, target, task.avoid_part)
+                             if task.avoid_part else None)
+                compliant = [g for g in feasible if part_contact_matches(g, scene, target.mask, required, forbidden)]
+                diagnostics.rejections.extend(["Unverified jaw contact or part constraint"] * (len(feasible) - len(compliant)))
+                feasible = compliant
+                if not feasible:
+                    return finish("No grasp has two supported contacts satisfying part constraints")
         except Exception as exc:
             failed_stage = next(reversed(timings), "input")
             return finish(f"{failed_stage} failed: {exc}")
