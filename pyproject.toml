@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "langgrasp-ml"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+capture = ["Pillow", "pyrealsense2", "opencv-python-headless"]
+inference = ["Pillow", "opencv-python-headless", "google-genai", "python-dotenv", "torch", "transformers>=4.57,<5"]
+calibration = ["Pillow", "matplotlib"]
+
+[tool.setuptools.packages.find]
+include = ["ml_pipeline*"]
+exclude = ["*.__pycache__"]

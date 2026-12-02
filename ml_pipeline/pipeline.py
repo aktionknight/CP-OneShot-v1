@@ -22,7 +22,7 @@ def run_pipeline(
 ) -> DecisionResult:
     """
     Runs the full LangGrasp ML pipeline for Objectives 1-4:
-    1. Zero-Shot Perception: Instruction parsing (Ollama) + CLIP text encoding + Grounding DINO + SAM 2.
+    1. Zero-Shot Perception: Instruction parsing (Gemini API) + CLIP text encoding + Grounding DINO + SAM 2.
     2. 3D Scene Representation: RGB-D point cloud projection + mask cropping + Open3D filtering + ICP pose estimation.
     3. Semantic Grasp Scoring: 6-DOF antipodal grasp generation + contact reprojection + local CLIP crop scoring.
     4. Confidence Gate: Multi-signal evaluation (C_det, C_depth, C_consistency, Score) + thresholding.
