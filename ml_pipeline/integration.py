@@ -10,6 +10,7 @@ import numpy as np
 
 from ml_pipeline.robot_pipeline import DecisionConfig, MODEL_RECIPE, RobotPipeline
 from ml_pipeline.scene_io import capture_realsense, load_scene, save_scene
+from ml_pipeline.voice import capture_instruction
 
 
 def read_config(path):
@@ -62,12 +63,15 @@ def main(argv=None):
     live = commands.add_parser("live", help="Capture RGB-D and run inference")
     fit = commands.add_parser("calibrate", help="Fit a score threshold on labelled observations")
     for command in (record, live):
-        command.add_argument("--instruction", required=True)
         command.add_argument("--source", help="Optional module:callable(instruction, transform)")
         command.add_argument("--transform", type=Path, help="JSON 4×4 camera-to-base transform")
     record.add_argument("directory", type=Path)
     replay.add_argument("directory", type=Path)
-    replay.add_argument("--instruction", help="Override the recorded instruction")
+    for command in (record, live, replay):
+        instruction = command.add_mutually_exclusive_group(required=command is not replay)
+        instruction.add_argument("--instruction", help="Use a typed instruction")
+        instruction.add_argument("--voice", type=float, metavar="SECONDS",
+                                 help="Record 0.5 to 30 seconds and send the audio to Gemini for transcription")
     for command in (replay, live):
         command.add_argument("--output", type=Path, required=True)
         command.add_argument("--diagnostics", type=Path)
@@ -78,6 +82,14 @@ def main(argv=None):
     fit.add_argument("--plot", type=Path, required=True)
     fit.add_argument("--alpha", type=float, default=0.5)
     args = parser.parse_args(argv)
+    if getattr(args, "voice", None) is not None:
+        if not 0.5 <= args.voice <= 30:
+            parser.error("--voice duration must be between 0.5 and 30 seconds")
+        try:
+            args.instruction = capture_instruction(args.voice, MODEL_RECIPE["parser"])
+        except Exception as exc:
+            parser.exit(1, f"Voice input failed: {exc}\n")
+        print(f"Transcribed instruction: {args.instruction}")
     if args.command == "calibrate":
         from ml_pipeline.calibration import calibrate
 

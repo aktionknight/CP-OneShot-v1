@@ -12,6 +12,7 @@ dependencies = ["numpy"]
 capture = ["Pillow", "pyrealsense2", "opencv-python-headless"]
 inference = ["Pillow", "opencv-python-headless", "google-genai", "python-dotenv", "torch", "transformers>=4.57,<5"]
 calibration = ["Pillow", "matplotlib"]
+voice = ["sounddevice", "google-genai", "python-dotenv"]
 
 [tool.setuptools.packages.find]
 include = ["ml_pipeline*"]

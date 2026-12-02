@@ -73,6 +73,69 @@ def test_bundle_and_cli_entry_points(scene, tmp_path, monkeypatch):
     assert not first["accepted"] and "threshold" in first["reason"]
 
 
+def test_voice_instruction_reaches_capture_and_replay(scene, tmp_path, monkeypatch):
+    bundle = tmp_path / "voice"
+    monkeypatch.setattr(integration, "capture_instruction", lambda *_: "pick up the red mug")
+    monkeypatch.setattr(integration, "capture_realsense", lambda instruction, _: replace(scene, instruction=instruction))
+    integration.main(["record", str(bundle), "--voice", "3"])
+    assert load_scene(bundle).instruction == "pick up the red mug"
+
+    replayed = []
+    monkeypatch.setattr(integration, "write_run", lambda current, _: replayed.append(current.instruction))
+    monkeypatch.setattr(integration, "capture_instruction", lambda *_: "pick up the blue mug")
+    integration.main(["replay", str(bundle), "--output", str(tmp_path / "decision.json"), "--voice", "2"])
+    assert replayed == ["pick up the blue mug"]
+    with pytest.raises(SystemExit, match="2"):
+        integration.main(["record", str(bundle), "--voice", "nan"])
+    with pytest.raises(SystemExit, match="2"):
+        integration.main(["record", str(bundle), "--voice", "2", "--instruction", "pick the mug"])
+
+
+def test_voice_transcribes_wave_and_rejects_no_speech(monkeypatch):
+    import io
+    import wave
+    from unittest.mock import MagicMock
+
+    from ml_pipeline.voice import capture_instruction
+
+    def record(frames, **kwargs):
+        assert frames == 8000
+        assert kwargs == dict(samplerate=16000, channels=1, dtype="int16")
+        return np.ones((frames, 1), dtype=np.int16)
+
+    monkeypatch.setitem(sys.modules, "sounddevice", NS(rec=record, wait=lambda: None))
+    monkeypatch.setenv("GEMINI_API_KEY", "unused-test-key")
+    client = MagicMock()
+    generate = client.__enter__.return_value.models.generate_content
+    generate.side_effect = [NS(text="  Pick the mug.  "), NS(text="NO_SPEECH")]
+    monkeypatch.setattr("google.genai.Client", lambda **kwargs: client)
+    assert capture_instruction(.5, "test-model") == "Pick the mug."
+    part = generate.call_args.kwargs["contents"][0]
+    assert part.inline_data.mime_type == "audio/wav"
+    with wave.open(io.BytesIO(part.inline_data.data), "rb") as wav:
+        assert (wav.getnchannels(), wav.getsampwidth(), wav.getframerate(), wav.getnframes()) == (1, 2, 16000, 8000)
+    with pytest.raises(RuntimeError, match="No intelligible instruction"):
+        capture_instruction(.5, "test-model")
+
+
+def test_voice_demo_displays_pipeline_fields(monkeypatch, capsys):
+    from ml_pipeline import voice_demo
+
+    transcript = "Pick the mug by the handle."
+    monkeypatch.setattr(voice_demo, "capture_instruction", lambda *_: transcript)
+
+    def parse(self, instruction):
+        assert self.strict and instruction == transcript
+        return ParsedTask("mug", "pick", target_part="handle")
+
+    monkeypatch.setattr(voice_demo.InstructionParser, "parse", parse)
+    voice_demo.main(["--seconds", "3"])
+    first_line, payload = capsys.readouterr().out.split("\n", 1)
+    assert first_line == f"Transcript: {transcript}"
+    task = json.loads(payload)
+    assert (task["action"], task["target_object_description"], task["target_part"]) == ("pick", "mug", "handle")
+
+
 def test_calibrated_decision_and_no_motion_ik(scene, tmp_path):
     path = tmp_path / "decision.json"
     pipeline = make_pipeline()
