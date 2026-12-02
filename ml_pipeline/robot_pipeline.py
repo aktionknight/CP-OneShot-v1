@@ -11,6 +11,7 @@ from ml_pipeline.contracts import (
 )
 from ml_pipeline.grasp.grasp_generator import generate_grasps
 from ml_pipeline.grasp.side_sampler import sample_side_grasps
+from ml_pipeline.interfaces import ParsedTask as DetectorTask
 from ml_pipeline.perception.detector import GroundingDINODetector
 from ml_pipeline.perception.instruction_parser import InstructionParser
 from ml_pipeline.perception.sam2 import SAM2BoxSegmenter
@@ -25,8 +26,8 @@ MODEL_RECIPE = {
     "detector": "IDEA-Research/grounding-dino-tiny",
     "segmenter": "facebook/sam2.1-hiera-tiny",
     "scorer": "openai/clip-vit-base-patch32",
-    "geometry": "side-sampler-v1",
-    "grounding": "verified-instance-and-part-mask-v1",
+    "geometry": "so-arm100-measured-2026-12-02",
+    "grounding": "verified-instance-and-part-mask-contrastive-v2",
 }
 
 
@@ -59,12 +60,13 @@ class SceneDiagnostics:
 
 
 def reconstruct(scene, rgb, mask, voxel_size=0.003):
+    mask = mask & (scene.depth > 0.05) & (scene.depth < 2.0)
     if not scene.dist.any():
         points, _ = rgbd_to_pointcloud(rgb, scene.depth, scene.K, mask)
     else:
         import cv2
 
-        y, x = np.nonzero(mask & (scene.depth > 0.05) & (scene.depth < 3.0))
+        y, x = np.nonzero(mask)
         if not len(x):
             return np.empty((0, 3))
         pixels = np.column_stack((x, y)).astype(float)
@@ -110,10 +112,9 @@ def rank_grasps(candidates, scene, rgb, task, detection, clip, config):
         grasp.g_semantic_raw = 0.0
         grasp.patch_uv = None
     positive, negative = task.part_prompts()
-    if not (positive or negative) or not config.beta:
+    if not config.beta:
         return score_candidates(candidates, config.alpha, config.beta), []
-    target = clip.encode_text(positive) if positive else None
-    avoid = clip.encode_text(negative) if negative else None
+    target, avoid = clip.encode_text(positive), clip.encode_text(negative)
     scorable, rejected = [], []
     for grasp in candidates:
         try:
@@ -122,8 +123,7 @@ def rank_grasps(candidates, scene, rgb, task, detection, clip, config):
             rejected.append(str(exc))
             continue
         features = clip.encode_image(patch)
-        margin = (clip.compute_similarity(features, target) if target is not None else 0)
-        margin -= clip.compute_similarity(features, avoid) if avoid is not None else 0
+        margin = clip.compute_similarity(features, target) - clip.compute_similarity(features, avoid)
         if not np.isfinite(margin):
             raise ValueError("CLIP produced a nonfinite similarity margin")
         grasp.g_semantic_raw = float(margin)
@@ -217,7 +217,7 @@ def filter_grasps(candidates, constraints=(), obstacle_points_base=None):
             grasp.reachable, grasp.reject_reason = grasp.platform_filter()
             x, y = grasp.position_base[:2]
             ax, ay = grasp.approach_base[:2]
-            if grasp.reachable and not np.isclose(x * ay - y * ax, 0, atol=1e-5):
+            if grasp.reachable and (not np.isclose(x * ay - y * ax, 0, atol=1e-5) or x * ax + y * ay <= 0):
                 grasp.reachable, grasp.reject_reason = False, "approach leaves the shoulder plane"
             elif grasp.reachable and upright and abs(grasp.roll_rad) > max_upright_roll:
                 grasp.reachable, grasp.reject_reason = False, "roll exceeds upright constraint"
@@ -263,7 +263,8 @@ class RobotPipeline:
                 return localized
         raise ValueError(f"Could not localize part '{part}' on selected object")
 
-    def run(self, scene: SceneInput, config: DecisionConfig = DecisionConfig()):
+    def run(self, scene: SceneInput, config: DecisionConfig = DecisionConfig(), *,
+            task: ParsedTask | None = None):
         validate_scene(scene)
         rgb = scene.rgb[..., ::-1].copy()
         diagnostics = SceneDiagnostics(scene.frame_id, scene.stamp, scene.calibrated())
@@ -292,9 +293,13 @@ class RobotPipeline:
             return result, diagnostics
 
         try:
-            parsed = stage("parse", self.parser.parse, scene.instruction)
-            task = ParsedTask(scene.instruction, parsed.target_object_description, parsed.action,
-                              parsed.target_part, parsed.avoid_part, parsed.constraints)
+            if task is None:
+                parsed = stage("parse", self.parser.parse, scene.instruction)
+                task = ParsedTask(scene.instruction, parsed.target_object_description, parsed.action,
+                                  parsed.target_part, parsed.avoid_part, parsed.constraints)
+            else:
+                parsed = DetectorTask(task.target_object, task.action, task.constraints,
+                                      target_part=task.target_part, avoid_part=task.avoid_part)
             diagnostics.task = task
             if task.action.lower().strip() not in {"pick", "grasp", "pick up"}:
                 return finish(f"Unsupported pick action: {task.action}")
@@ -320,6 +325,9 @@ class RobotPipeline:
             target.mask = np.asarray(masks[0], dtype=bool)
             if target.mask.shape != scene.depth.shape or not target.mask.any():
                 return finish("Empty or invalid target segmentation mask")
+            valid_depth = target.mask & (scene.depth > 0.05) & (scene.depth < 2.0)
+            if np.count_nonzero(valid_depth) < 50:
+                return finish("Too few valid target depth pixels (minimum 50)")
             target.points_cam = stage("cloud", reconstruct, scene, rgb, target.mask)
             if len(target.points_cam) < 5:
                 return finish("Too few valid target depth points")

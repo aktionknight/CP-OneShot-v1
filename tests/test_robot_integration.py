@@ -45,6 +45,8 @@ def make_pipeline(part=None, **overrides):
         "parser": NS(parse=lambda _: ParsedTask("mug", "pick", target_part=part)),
         "detector": NS(detect=detect),
         "segmenter": NS(segment=segment),
+        "clip": NS(encode_text=lambda text: text, encode_image=lambda _: None,
+                   compute_similarity=lambda *_: 0.0),
     }
     return RobotPipeline(**(plugins | overrides))
 
@@ -157,6 +159,56 @@ def test_calibrated_decision_and_no_motion_ik(scene, tmp_path):
     assert preflight(path, lambda *_: pytest.fail("Rejected decision reached IK")) is None
 
 
+def test_measured_robot_contract_handoff(scene, monkeypatch):
+    from langgrasp_contract import contracts as spec, pipeline as handoff
+
+    proposals = [
+        GraspCandidate(np.array([.2, 0, .05]), np.array([1., 0, 0]), .12, g_geometric=.9),
+        GraspCandidate(np.array([.2, 0, .05]), np.array([1., 0, 0]), .146),
+        GraspCandidate(np.array([.2, 0, .05]), np.array([-1., 0, 0]), .12),
+    ]
+    engine = make_pipeline(
+        parser=NS(parse=lambda _: pytest.fail("Already-parsed contract task was reparsed")),
+        sampler=lambda _: proposals,
+    )
+    monkeypatch.setattr(handoff, "RobotPipeline", lambda: engine)
+    observation = spec.SceneInput(scene.rgb, scene.depth, scene.K, scene.dist, stamp=scene.stamp)
+    task = spec.ParsedTask(scene.instruction, "mug")
+    assert not handoff.run(observation, task, threshold=.5).execute
+    uncalibrated_score = handoff.run(observation, task, scene.T_base_cam)
+    assert not uncalibrated_score.execute and "threshold" in uncalibrated_score.reason
+    result = handoff.run(observation, task, scene.T_base_cam, threshold=.5)
+    assert result.execute and result.n_raw == 3 and result.n_after_filter == 1
+    assert result.best is result.ranked[0] and result.best.width_m == .12
+    assert result.confidence == result.best.total_score
+    assert spec.gripper_rad_for_width(result.best.width_m) == pytest.approx(0)
+    from langgrasp_contract.robot_api import RobotClient
+
+    robot = NS(set_gripper=lambda _: pytest.fail("Gripper commanded without IK"))
+    with pytest.raises(NotImplementedError, match="IK"):
+        RobotClient.execute_grasp(robot, result.best)
+
+    def synchronized_capture(instruction, transform, *, timeout):
+        assert transform is scene.T_base_cam and timeout == 2.5
+        return scene
+
+    monkeypatch.setattr("ml_pipeline.ros_camera.capture_ros", synchronized_capture)
+    captured = RobotClient.capture(NS(T_base_cam=scene.T_base_cam), timeout=2.5)
+    assert captured.rgb is scene.rgb and captured.stamp == scene.stamp
+
+
+def test_record_loads_measured_handeye_json(scene, tmp_path, monkeypatch):
+    calibration = tmp_path / "handeye.json"
+    calibration.write_text(json.dumps({"base_frame": "base_link", "T_base_cam": scene.T_base_cam.tolist()}))
+    monkeypatch.setattr(integration, "capture_realsense", lambda _, transform: replace(scene, T_base_cam=transform))
+    bundle = tmp_path / "bundle"
+    integration.main(["record", str(bundle), "--instruction", scene.instruction, "--handeye", str(calibration)])
+    np.testing.assert_allclose(load_scene(bundle).T_base_cam, scene.T_base_cam)
+    calibration.write_text(json.dumps({"base_frame": "wrong_frame", "T_base_cam": scene.T_base_cam.tolist()}))
+    with pytest.raises(ValueError, match="base_link"):
+        integration.main(["record", str(bundle), "--instruction", scene.instruction, "--handeye", str(calibration)])
+
+
 def test_uncalibrated_missing_targets_and_invalid_depth(scene):
     pipeline = make_pipeline()
     result, info = pipeline.run(replace(scene, T_base_cam=None))
@@ -185,14 +237,14 @@ def test_rank_only_surviving_candidates_with_part_patches(scene, monkeypatch):
                        g_geometric=.70),
         GraspCandidate(np.array([.9, 0, .05]), np.array([1., 0, 0]), .02),
         GraspCandidate(np.array([.2, 0, .05]), np.array([0., 0, 1]), .02),
-        GraspCandidate(np.array([.2, 0, .05]), np.array([1., 0, 0]), .08),
+        GraspCandidate(np.array([.2, 0, .05]), np.array([1., 0, 0]), .15),
         GraspCandidate(np.array([.2, 0, .05]), np.array([0., 1, 0]), .02),
     ]
     prompts, patches = [], []
 
     def encode_text(text):
         prompts.append(text)
-        return 1 if "handle" in text else -1
+        return -1 if "not the handle" in text else 1
 
     def encode_image(patch):
         patches.append(patch)
@@ -202,7 +254,7 @@ def test_rank_only_surviving_candidates_with_part_patches(scene, monkeypatch):
               compute_similarity=lambda feature, text: feature * text)
     pipeline = make_pipeline("handle", sampler=lambda _: proposals, clip=clip)
     result, info = pipeline.run(scene, DecisionConfig(threshold=.5))
-    assert prompts == ["the handle of a mug"]
+    assert prompts == ["the handle of the mug", "the body of the mug, not the handle"]
     assert len(patches) == 2
     assert result.n_candidates_raw == 6 and result.n_candidates_feasible == 2
     assert len(info.rejections) == 4

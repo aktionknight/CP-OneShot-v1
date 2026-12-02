@@ -15,5 +15,5 @@ calibration = ["Pillow", "matplotlib"]
 voice = ["sounddevice", "google-genai", "python-dotenv"]
 
 [tool.setuptools.packages.find]
-include = ["ml_pipeline*"]
+include = ["ml_pipeline*", "langgrasp_contract"]
 exclude = ["*.__pycache__"]

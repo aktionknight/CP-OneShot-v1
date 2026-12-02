@@ -1,0 +1,11 @@
+{
+ "T_base_cam": [
+  [ 0.979692, -0.185149,  0.076963, -0.114881],
+  [-0.200469, -0.912075,  0.357674, -0.332163],
+  [ 0.003973, -0.365840, -0.930669,  0.436712],
+  [ 0.0,       0.0,       0.0,       1.0     ]
+ ],
+ "base_frame": "base_link",
+ "n_samples": 16,
+ "_comment": "Example only. The real file lives at ~/.ros/so_arm_handeye.json on the robot and is valid ONLY for the camera's current physical position. Measured accuracy 2.6 mm median."
+}

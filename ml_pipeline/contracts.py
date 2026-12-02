@@ -16,6 +16,11 @@ from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
+from langgrasp_contract.contracts import (
+    APPROACH_ELEVATION_MAX_DEG, CAMERA_FRAME, GRIPPER_WIDTH_MAX_M,
+    GRIPPER_WIDTH_MIN_M, POSITION_TOLERANCE_M, REACH_MAX_M, REACH_MIN_M,
+    ParsedTask as RobotTask,
+)
 
 SCHEMA_VERSION = "1.0"
 
@@ -23,25 +28,6 @@ SCHEMA_VERSION = "1.0"
 # PLATFORM LIMITS -- the ML side MUST filter against these before scoring.
 # These are measured on the SO-ARM100, not guessed. See the report.
 # ===========================================================================
-
-REACH_MAX_M = 0.31            # measured: FK vs ruler, 31.2 cm model / 31.0 cm actual
-REACH_MIN_M = 0.08            # inside this the arm folds into itself
-
-# Achievable angle between the approach vector and the horizontal plane.
-# Top-down (~90 deg) is UNREACHABLE ANYWHERE at working height. Measured by an
-# exhaustive IK sweep: requesting top-down yields 87-95 deg from vertical, i.e.
-# the gripper stays horizontal whatever you ask for.
-APPROACH_ELEVATION_MAX_DEG = 15.0
-
-# Gripper aperture: NOT YET MEASURED on hardware. Treat as unknown and refuse
-# candidates wider than this until someone puts a caliper on it.
-GRIPPER_WIDTH_MAX_M = 0.045   # PROVISIONAL -- verify before trusting
-GRIPPER_WIDTH_MIN_M = 0.005
-
-# Positional repeatability floor from backlash in printed links and hobby servos.
-# There is no point in a grasp pose specified more precisely than this.
-POSITION_TOLERANCE_M = 0.005
-
 
 # ===========================================================================
 # INPUT: what the robot layer hands the ML pipeline
@@ -57,7 +43,7 @@ class SceneInput:
     K: np.ndarray                 # (3, 3) float64 camera intrinsics
     dist: np.ndarray              # (5,) float64 distortion coefficients
     T_base_cam: Optional[np.ndarray] = None   # (4,4) camera -> robot base
-    frame_id: str = "camera_color_optical_frame"
+    frame_id: str = CAMERA_FRAME
     stamp: float = 0.0
 
     def calibrated(self) -> bool:
@@ -89,15 +75,14 @@ class ParsedTask:
     avoid_part: Optional[str] = None         # "blade"   <- the contrastive half
     constraints: List[str] = field(default_factory=list)   # upright, fragile, ...
 
-    def part_prompts(self) -> Tuple[Optional[str], Optional[str]]:
+    def part_prompts(self) -> Tuple[str, str]:
         """The contrastive prompt pair for the semantic term.
 
         Returning (positive, negative) rather than the raw instruction is the
         single most important change to the scorer. See report section 5.
         """
-        pos = f"the {self.target_part} of a {self.target_object}" if self.target_part else None
-        neg = f"the {self.avoid_part} of a {self.target_object}" if self.avoid_part else None
-        return pos, neg
+        return RobotTask(self.raw_instruction, self.target_object, self.target_part,
+                         avoid_part=self.avoid_part).part_prompts()
 
 
 @dataclass

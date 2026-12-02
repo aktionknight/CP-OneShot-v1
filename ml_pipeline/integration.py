@@ -7,6 +7,7 @@ from importlib import import_module
 from pathlib import Path
 
 import numpy as np
+from langgrasp_contract.contracts import HANDEYE_PATH, load_handeye
 
 from ml_pipeline.robot_pipeline import DecisionConfig, MODEL_RECIPE, RobotPipeline
 from ml_pipeline.scene_io import capture_realsense, load_scene, save_scene
@@ -23,8 +24,12 @@ def read_config(path):
 
 
 def capture(args):
-    transform = (np.asarray(json.loads(args.transform.read_text(encoding="utf-8-sig")), dtype=float)
-                 if args.transform else None)
+    transform = None
+    if args.handeye:
+        transform = load_handeye(args.handeye)
+    elif args.transform:
+        data = json.loads(args.transform.read_text(encoding="utf-8-sig"))
+        transform = load_handeye(args.transform) if isinstance(data, dict) else np.asarray(data, dtype=float)
     source = capture_realsense
     if args.source:
         module, name = args.source.split(":", 1)
@@ -64,7 +69,10 @@ def main(argv=None):
     fit = commands.add_parser("calibrate", help="Fit a score threshold on labelled observations")
     for command in (record, live):
         command.add_argument("--source", help="Optional module:callable(instruction, transform)")
-        command.add_argument("--transform", type=Path, help="JSON 4×4 camera-to-base transform")
+        calibration = command.add_mutually_exclusive_group()
+        calibration.add_argument("--transform", type=Path, help="JSON camera-to-base matrix or hand-eye object")
+        calibration.add_argument("--handeye", nargs="?", const=HANDEYE_PATH,
+                                 help="Load a measured hand-eye file (default ~/.ros/so_arm_handeye.json)")
     record.add_argument("directory", type=Path)
     replay.add_argument("directory", type=Path)
     for command in (record, live, replay):

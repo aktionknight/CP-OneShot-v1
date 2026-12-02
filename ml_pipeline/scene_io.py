@@ -19,6 +19,8 @@ def validate_scene(scene: SceneInput) -> None:
         ~np.isfinite(scene.depth) | (scene.depth <= 0)
     )):
         raise ValueError("Mark invalid depth as NaN")
+    if np.any(scene.depth > 20):
+        raise ValueError("Depth looks like millimetres; expected metres")
     if (scene.K.shape != (3, 3) or not np.isfinite(scene.K).all()
             or np.any(scene.K.diagonal()[:2] <= 0)
             or not np.allclose(scene.K[2], [0, 0, 1])

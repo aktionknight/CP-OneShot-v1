@@ -49,7 +49,7 @@ def decode_scene(instruction, transform, colour, depth, info):
     return scene
 
 
-def capture_ros(instruction, transform=None):
+def capture_ros(instruction, transform=None, *, timeout=10.0):
     import rclpy
     from message_filters import ApproximateTimeSynchronizer, Subscriber
     from rclpy.context import Context
@@ -72,7 +72,7 @@ def capture_ros(instruction, transform=None):
                            for msg, topic in topics]
             synchronizer = ApproximateTimeSynchronizer(subscribers, queue_size=10, slop=0.03)
             synchronizer.registerCallback(lambda *msgs: frames.append(msgs) if not frames else None)
-            until = monotonic() + 10
+            until = monotonic() + timeout
             executor = SingleThreadedExecutor(context=context)
             try:
                 executor.add_node(node)
@@ -81,7 +81,7 @@ def capture_ros(instruction, transform=None):
             finally:
                 executor.shutdown()
             if not frames:
-                raise TimeoutError("No synchronized ROS colour, aligned depth and camera info in 10 seconds")
+                raise TimeoutError(f"No synchronized ROS colour, aligned depth and camera info in {timeout:g} seconds")
             return decode_scene(instruction, transform, *frames[0])
         finally:
             node.destroy_node()
