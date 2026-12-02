@@ -8,9 +8,11 @@ class GroundingDINODetector:
         model_id: str = "IDEA-Research/grounding-dino-tiny",
         box_threshold: float = 0.35,
         text_threshold: float = 0.25,
-        device: Optional[str] = None
+        device: Optional[str] = None,
+        *, strict: bool = False
     ):
         self.model_id = model_id
+        self.strict = strict
         self.box_threshold = box_threshold
         self.text_threshold = text_threshold
         self.device = device
@@ -48,6 +50,8 @@ class GroundingDINODetector:
         self._lazy_init()
         height, width = rgb_image.shape[:2]
 
+        if self.strict and (self._model is None or self._processor is None):
+            raise RuntimeError("Grounding DINO is unavailable")
         if self._model is not None and self._processor is not None:
             import torch
             from PIL import Image
@@ -70,14 +74,14 @@ class GroundingDINODetector:
                 )[0]
             
             detections = []
-            for box, score, label in zip(results["boxes"], results["scores"], results["labels"]):
+            for box, score, label in zip(results["boxes"], results["scores"], results.get("text_labels", results.get("labels", []))):
                 box_coords = [float(v) for v in box.cpu().numpy()]
                 detections.append({
                     "bbox": box_coords,  # [x_min, y_min, x_max, y_max]
                     "label": str(label),
                     "confidence": float(score.cpu().numpy())
                 })
-            if detections:
+            if detections or self.strict:
                 return detections
 
         # Fallback: estimate centered bounding box

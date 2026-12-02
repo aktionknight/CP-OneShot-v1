@@ -2,8 +2,9 @@ import numpy as np
 from typing import Optional
 
 class CLIPModel:
-    def __init__(self, model_version: str = "openai/clip-vit-base-patch32", device: Optional[str] = None):
+    def __init__(self, model_version: str = "openai/clip-vit-base-patch32", device: Optional[str] = None, *, strict: bool = False):
         self.model_version = model_version
+        self.strict = strict
         self.device = device
         self._model = None
         self._processor = None
@@ -33,11 +34,14 @@ class CLIPModel:
         Encodes text into a normalized embedding vector using CLIP.
         """
         self._lazy_init()
+        if self.strict and self._model is None:
+            raise RuntimeError("CLIP is unavailable")
         if self._model is not None and self._processor is not None:
             import torch
             with torch.no_grad():
                 inputs = self._processor(text=[text], return_tensors="pt", padding=True).to(self.device)
                 text_features = self._model.get_text_features(**inputs)
+                text_features = getattr(text_features, 'pooler_output', text_features)
                 # Normalize features
                 text_features = text_features / text_features.norm(p=2, dim=-1, keepdim=True)
                 return text_features.cpu().numpy().squeeze(0).astype(np.float32)
@@ -54,6 +58,8 @@ class CLIPModel:
         Encodes an RGB image crop into a normalized embedding vector using CLIP.
         """
         self._lazy_init()
+        if self.strict and self._model is None:
+            raise RuntimeError("CLIP is unavailable")
         if self._model is not None and self._processor is not None:
             import torch
             from PIL import Image
@@ -68,6 +74,7 @@ class CLIPModel:
             with torch.no_grad():
                 inputs = self._processor(images=pil_img, return_tensors="pt").to(self.device)
                 image_features = self._model.get_image_features(**inputs)
+                image_features = getattr(image_features, 'pooler_output', image_features)
                 image_features = image_features / image_features.norm(p=2, dim=-1, keepdim=True)
                 return image_features.cpu().numpy().squeeze(0).astype(np.float32)
         

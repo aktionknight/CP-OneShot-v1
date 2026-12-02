@@ -8,6 +8,8 @@ class ParsedTask:
     action: str
     constraints: List[str] = field(default_factory=list)
     priority: int = 1
+    target_part: Optional[str] = None
+    avoid_part: Optional[str] = None
 
 @dataclass
 class GraspCandidate:
