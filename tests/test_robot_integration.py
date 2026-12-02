@@ -313,14 +313,15 @@ def test_instruction_parser_gemini_strict_and_dotenv(tmp_path, monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.chdir(tmp_path)
 
+    env_file = tmp_path / ".env"
     with pytest.raises(RuntimeError, match="GEMINI_API_KEY"):
-        InstructionParser(strict=True).parse("pick up the white mug by the handle")
+        InstructionParser(strict=True, env_path=env_file).parse("pick up the white mug by the handle")
 
-    fallback = InstructionParser(strict=False).parse("pick up the white mug")
+    fallback = InstructionParser(strict=False, env_path=env_file).parse("pick up the white mug")
     assert fallback.action == "grasp" and "fallback_parsing" in fallback.constraints
 
-    (tmp_path / ".env").write_text("GEMINI_API_KEY=test-key-from-env\n", encoding="utf-8")
-    parsed = InstructionParser(strict=True).parse("pick up the white mug by the handle")
+    env_file.write_text("GEMINI_API_KEY=test-key-from-env\n", encoding="utf-8")
+    parsed = InstructionParser(strict=True, env_path=env_file).parse("pick up the white mug by the handle")
     assert calls["api_key"] == "test-key-from-env"
     assert calls["model"] == "gemini-2.5-flash"
     assert calls["mime"] == "application/json"
@@ -330,3 +331,53 @@ def test_instruction_parser_gemini_strict_and_dotenv(tmp_path, monkeypatch):
     assert parsed.avoid_part == "rim"
     assert parsed.constraints == ["upright"]
     assert parsed.priority == 2
+
+
+def test_disambiguate_constraints_and_collision_filtering(scene, monkeypatch):
+    from ml_pipeline.perception.instruction_parser import InstructionParser
+    from ml_pipeline.robot_pipeline import filter_grasps
+
+    class FakeClient:
+        def __init__(self, *, api_key, http_options):
+            self.models = NS(generate_content=self._generate)
+
+        def _generate(self, *, model, contents, config):
+            return NS(text=json.dumps({"reasoning": "box 1 is on the right", "selected_index": 1}))
+
+    monkeypatch.setattr("google.genai.Client", FakeClient)
+    parser = InstructionParser(strict=True, api_key="dummy-key")
+    detections = [
+        {"bbox": [5, 5, 25, 25], "label": "mug", "confidence": 0.95},
+        {"bbox": [20, 20, 60, 60], "label": "mug", "confidence": 0.80},
+    ]
+    assert parser.disambiguate(scene.rgb, "pick the mug on the right", detections) == 1
+
+    # Verify RobotPipeline uses disambiguate + upright/fragile constraints
+    proposals = [
+        GraspCandidate(np.array([.2, 0, .05]), np.array([1., 0, 0]), .02, roll_rad=np.pi / 4, g_geometric=.9),
+        GraspCandidate(np.array([.2, 0, .05]), np.array([1., 0, 0]), .02, roll_rad=0.0, g_geometric=.7),
+    ]
+    pipeline = make_pipeline(
+        parser=NS(
+            parse=lambda _: ParsedTask("mug", "pick", constraints=["upright", "fragile"]),
+            disambiguate=lambda rgb, inst, dets: 1,
+        ),
+        detector=NS(detect=lambda *_: detections),
+        sampler=lambda _: proposals,
+    )
+    result, info = pipeline.run(scene, DecisionConfig(threshold=.5))
+    assert result.accepted
+    assert len(info.candidate_detections) == 2
+    assert info.detection.bbox_xyxy == (20.0, 20.0, 60.0, 60.0)
+    assert result.best is proposals[1]
+    assert "roll exceeds upright constraint" in info.rejections
+    assert result.constraints == ["upright", "fragile"]
+    assert result.grip_effort_scale == 0.5
+
+    # Verify obstacle collision filtering rejects obstructed approach corridor
+    clear_cand = GraspCandidate(np.array([.2, 0, .05]), np.array([1., 0, 0]), .02, g_geometric=.8)
+    blocked_cand = GraspCandidate(np.array([.2, .05, .05]), np.array([.2, .05, 0]) / np.linalg.norm([.2, .05, 0]), .02, g_geometric=.9)
+    obstacles = np.array([[.175, .044, .05]])  # 0.025m behind blocked_cand along approach
+    feasible, rejections = filter_grasps([clear_cand, blocked_cand], obstacle_points_base=obstacles)
+    assert feasible == [clear_cand]
+    assert rejections == ["grasp collides with surrounding scene"]

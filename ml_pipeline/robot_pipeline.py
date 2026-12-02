@@ -51,12 +51,13 @@ class SceneDiagnostics:
     calibrated: bool
     task: ParsedTask | None = None
     detection: ObjectDetection | None = None
+    candidate_detections: list[dict] = field(default_factory=list)
     camera_candidates: list[dict] = field(default_factory=list)
     ranked: list[GraspCandidate] = field(default_factory=list)
     rejections: list[str] = field(default_factory=list)
 
 
-def reconstruct(scene, rgb, mask):
+def reconstruct(scene, rgb, mask, voxel_size=0.003):
     if not scene.dist.any():
         points, _ = rgbd_to_pointcloud(rgb, scene.depth, scene.K, mask)
     else:
@@ -68,7 +69,7 @@ def reconstruct(scene, rgb, mask):
         pixels = np.column_stack((x, y)).astype(float)
         xy = cv2.undistortPoints(pixels, scene.K, scene.dist).reshape(-1, 2)
         points = np.column_stack((xy, np.ones(len(x)))) * scene.depth[y, x, None]
-    return preprocess_pointcloud(points, voxel_size=0.003)
+    return preprocess_pointcloud(points, voxel_size=voxel_size)
 
 
 def project_pixel(point_cam, scene):
@@ -128,7 +129,25 @@ def rank_grasps(candidates, scene, rgb, task, detection, clip, config):
     return score_candidates(scorable, config.alpha, config.beta), rejected
 
 
-def filter_grasps(candidates):
+def _has_keyword(constraints, keywords):
+    joined = " ".join(str(c).lower() for c in constraints)
+    return any(word in joined for word in keywords)
+
+
+def _collides_with_scene(grasp, obstacle_points_base, clearance_m=0.018):
+    if obstacle_points_base is None or len(obstacle_points_base) == 0:
+        return False
+    for step in (0.0, 0.025, 0.05):
+        probe = grasp.position_base - step * grasp.approach_base
+        dists_sq = np.sum((obstacle_points_base - probe) ** 2, axis=1)
+        if np.any(dists_sq < clearance_m ** 2):
+            return True
+    return False
+
+
+def filter_grasps(candidates, constraints=(), obstacle_points_base=None):
+    upright = _has_keyword(constraints, ("upright", "level", "vertical"))
+    max_upright_roll = np.deg2rad(20.0)
     feasible, rejected = [], []
     for grasp in candidates:
         values = np.r_[grasp.position_base, grasp.approach_base, grasp.width_m,
@@ -143,6 +162,10 @@ def filter_grasps(candidates):
             ax, ay = grasp.approach_base[:2]
             if grasp.reachable and not np.isclose(x * ay - y * ax, 0, atol=1e-5):
                 grasp.reachable, grasp.reject_reason = False, "approach leaves the shoulder plane"
+            elif grasp.reachable and upright and abs(grasp.roll_rad) > max_upright_roll:
+                grasp.reachable, grasp.reject_reason = False, "roll exceeds upright constraint"
+            elif grasp.reachable and _collides_with_scene(grasp, obstacle_points_base):
+                grasp.reachable, grasp.reject_reason = False, "grasp collides with surrounding scene"
         if grasp.reachable:
             feasible.append(grasp)
         else:
@@ -180,6 +203,10 @@ class RobotPipeline:
                            config.alpha, config.beta, n_raw)
             if reason is not None:
                 result.accepted, result.reason = False, reason
+            if diagnostics.task is not None:
+                result.constraints = list(diagnostics.task.constraints)
+                if _has_keyword(result.constraints, ("fragile", "careful", "gentle", "delicate")):
+                    result.grip_effort_scale = 0.5
             result.n_candidates_feasible = feasible_count
             result.timings_ms = timings
             return result, diagnostics
@@ -194,12 +221,24 @@ class RobotPipeline:
             detections = stage("detect", self.detector.detect, rgb, parsed)
             if not detections:
                 return finish("No target object detected")
-            selected = max(detections, key=lambda d: d["confidence"])
-            box = tuple(map(float, selected["bbox"]))
-            if (len(box) != 4 or not np.isfinite(box).all()
-                    or not np.isfinite(selected["confidence"])
-                    or box[0] >= box[2] or box[1] >= box[3]):
+            ranked_boxes = sorted(detections, key=lambda d: d["confidence"], reverse=True)[:3]
+            valid_detections = []
+            for det in ranked_boxes:
+                box = tuple(map(float, det["bbox"]))
+                if (len(box) == 4 and np.isfinite(box).all()
+                        and np.isfinite(det["confidence"])
+                        and box[0] < box[2] and box[1] < box[3]):
+                    valid_detections.append({**det, "bbox": box})
+            if not valid_detections:
                 return finish("Invalid target bounding box")
+            diagnostics.candidate_detections = valid_detections
+            selected = valid_detections[0]
+            if len(valid_detections) > 1 and hasattr(self.parser, "disambiguate"):
+                choice = stage("disambiguate", self.parser.disambiguate, rgb, scene.instruction, valid_detections)
+                if choice == -1:
+                    return finish("Target object did not match any detected candidate")
+                selected = valid_detections[choice]
+            box = selected["bbox"]
             target = ObjectDetection(selected["label"], box, float(selected["confidence"]))
             diagnostics.detection = target
             masks = stage("segment", self.segmenter.segment, rgb, [list(box)], scene.depth)
@@ -227,9 +266,16 @@ class RobotPipeline:
 
             points_base = (target.points_cam @ scene.T_base_cam[:3, :3].T
                            + scene.T_base_cam[:3, 3])
+            obstacle_cam = reconstruct(scene, rgb, ~target.mask, voxel_size=0.01)
+            obstacle_base = (
+                obstacle_cam @ scene.T_base_cam[:3, :3].T + scene.T_base_cam[:3, 3]
+                if len(obstacle_cam) else None
+            )
             proposals = stage("generate", self.sampler, points_base)
             n_raw = len(proposals)
-            feasible, diagnostics.rejections = stage("filter", filter_grasps, proposals)
+            feasible, diagnostics.rejections = stage(
+                "filter", filter_grasps, proposals, task.constraints, obstacle_base
+            )
             if not feasible:
                 return finish()
         except Exception as exc:

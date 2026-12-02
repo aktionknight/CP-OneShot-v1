@@ -1,7 +1,8 @@
+import io
 import json
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, List, Optional
 
 from ml_pipeline.interfaces import ParsedTask
 
@@ -13,10 +14,12 @@ class InstructionParser:
         *,
         strict: bool = False,
         api_key: Optional[str] = None,
+        env_path: Optional[Path] = None,
     ):
         self.model_name = model_name
         self.strict = strict
         self.api_key = api_key
+        self.env_path = env_path
 
     def _resolve_api_key(self) -> str:
         if self.api_key:
@@ -27,7 +30,12 @@ class InstructionParser:
         try:
             from dotenv import dotenv_values
 
-            for env_path in (Path.cwd() / ".env", Path(__file__).resolve().parents[2] / ".env"):
+            candidates = (
+                (self.env_path,)
+                if self.env_path is not None
+                else (Path.cwd() / ".env", Path(__file__).resolve().parents[2] / ".env")
+            )
+            for env_path in candidates:
                 if env_path.is_file():
                     val = (dotenv_values(env_path).get("GEMINI_API_KEY") or "").strip()
                     if val:
@@ -109,3 +117,67 @@ class InstructionParser:
                 constraints=["fallback_parsing"],
                 priority=1,
             )
+
+    def disambiguate(
+        self,
+        rgb_image: Any,
+        instruction: str,
+        detections: List[Dict[str, Any]],
+    ) -> int:
+        """
+        Uses Gemini multimodal Set-of-Mark prompting to select which numbered
+        detection box best matches the instruction (or -1 if none match).
+        """
+        if not detections:
+            return -1
+        if len(detections) == 1:
+            return 0
+
+        api_key = self._resolve_api_key()
+        if not api_key:
+            if self.strict:
+                raise RuntimeError("GEMINI_API_KEY is not set; add it to .env or the environment")
+            return 0
+
+        from google import genai
+        from google.genai import types
+        from PIL import Image, ImageDraw
+
+        annotated = Image.fromarray(rgb_image).copy()
+        draw = ImageDraw.Draw(annotated)
+        for idx, det in enumerate(detections):
+            x0, y0, x1, y1 = [int(round(v)) for v in det["bbox"]]
+            draw.rectangle([x0, y0, x1, y1], outline=(255, 64, 64), width=3)
+            draw.rectangle([x0, max(0, y0 - 16), x0 + 28, y0], fill=(255, 64, 64))
+            draw.text((x0 + 4, max(0, y0 - 14)), f"[{idx}]", fill=(255, 255, 255))
+
+        buf = io.BytesIO()
+        annotated.save(buf, format="PNG")
+
+        prompt = (
+            f"User instruction: {instruction}\n"
+            f"Candidate boxes are drawn and labeled [0] through [{len(detections) - 1}].\n"
+            "Think step-by-step about object attributes and spatial relations in the image, "
+            "then output ONLY valid JSON:\n"
+            '{"reasoning": "brief visual reasoning", "selected_index": <int or -1 if none match>}'
+        )
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=15000),
+        )
+        response = client.models.generate_content(
+            model=self.model_name,
+            contents=[
+                types.Part.from_bytes(data=buf.getvalue(), mime_type="image/png"),
+                prompt,
+            ],
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                temperature=0.0,
+            ),
+        )
+        data = json.loads(response.text)
+        idx = data.get("selected_index")
+        if not isinstance(idx, int) or isinstance(idx, bool) or not (-1 <= idx < len(detections)):
+            raise ValueError(f"Invalid disambiguation index: {idx!r}")
+        return idx

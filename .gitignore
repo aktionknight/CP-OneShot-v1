@@ -1,2 +1,4 @@
 /test-scenes
 .env
+__pycache__/
+*.py[cod]
