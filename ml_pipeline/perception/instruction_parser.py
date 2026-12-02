@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional
 
 from ml_pipeline.interfaces import ParsedTask
 
-DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 def gemini_http_options():

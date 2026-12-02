@@ -486,7 +486,7 @@ def test_instruction_parser_gemini_strict_and_dotenv(tmp_path, monkeypatch):
     env_file.write_text("GEMINI_API_KEY=test-key-from-env\n", encoding="utf-8")
     parsed = InstructionParser(strict=True, env_path=env_file).parse("pick up the white mug by the handle")
     assert calls["api_key"] == "test-key-from-env"
-    assert calls["model"] == integration.MODEL_RECIPE["parser"] == "gemini-3.5-flash"
+    assert calls["model"] == integration.MODEL_RECIPE["parser"] == "gemini-3.5-flash-lite"
     assert calls["timeout"] == 60000
     assert calls["retry"].attempts == 2 and 504 in calls["retry"].http_status_codes
     assert calls["mime"] == "application/json"
