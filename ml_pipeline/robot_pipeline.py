@@ -13,7 +13,7 @@ from ml_pipeline.grasp.grasp_generator import generate_grasps
 from ml_pipeline.grasp.side_sampler import sample_side_grasps
 from ml_pipeline.interfaces import ParsedTask as DetectorTask
 from ml_pipeline.perception.detector import GroundingDINODetector
-from ml_pipeline.perception.instruction_parser import InstructionParser
+from ml_pipeline.perception.instruction_parser import DEFAULT_GEMINI_MODEL, InstructionParser
 from ml_pipeline.perception.sam2 import SAM2BoxSegmenter
 from ml_pipeline.perception.vision_language_models import CLIPModel
 from ml_pipeline.scene.pointcloud_utils import preprocess_pointcloud, rgbd_to_pointcloud
@@ -22,7 +22,7 @@ from ml_pipeline.scene_io import validate_scene
 
 
 MODEL_RECIPE = {
-    "parser": "gemini-2.5-flash",
+    "parser": DEFAULT_GEMINI_MODEL,
     "detector": "IDEA-Research/grounding-dino-tiny",
     "segmenter": "facebook/sam2.1-hiera-tiny",
     "scorer": "openai/clip-vit-base-patch32",

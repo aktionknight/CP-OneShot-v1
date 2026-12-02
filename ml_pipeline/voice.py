@@ -4,7 +4,7 @@ import io
 import sys
 import wave
 
-from ml_pipeline.perception.instruction_parser import InstructionParser
+from ml_pipeline.perception.instruction_parser import InstructionParser, gemini_http_options
 
 
 def capture_instruction(seconds: float, model_name: str) -> str:
@@ -32,7 +32,7 @@ def capture_instruction(seconds: float, model_name: str) -> str:
         wav.setparams((1, 2, rate, 0, "NONE", "not compressed"))
         wav.writeframes(samples.astype("<i2", copy=False).tobytes())
 
-    with genai.Client(api_key=key, http_options=types.HttpOptions(timeout=15000)) as client:
+    with genai.Client(api_key=key, http_options=gemini_http_options()) as client:
         response = client.models.generate_content(
             model=model_name,
             contents=[

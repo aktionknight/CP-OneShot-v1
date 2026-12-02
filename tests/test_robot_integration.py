@@ -454,6 +454,7 @@ def test_instruction_parser_gemini_strict_and_dotenv(tmp_path, monkeypatch):
         def __init__(self, *, api_key, http_options):
             calls["api_key"] = api_key
             calls["timeout"] = http_options.timeout
+            calls["retry"] = http_options.retry_options
             self.models = NS(generate_content=self._generate)
 
         def _generate(self, *, model, contents, config):
@@ -485,7 +486,9 @@ def test_instruction_parser_gemini_strict_and_dotenv(tmp_path, monkeypatch):
     env_file.write_text("GEMINI_API_KEY=test-key-from-env\n", encoding="utf-8")
     parsed = InstructionParser(strict=True, env_path=env_file).parse("pick up the white mug by the handle")
     assert calls["api_key"] == "test-key-from-env"
-    assert calls["model"] == "gemini-2.5-flash"
+    assert calls["model"] == integration.MODEL_RECIPE["parser"] == "gemini-3.5-flash"
+    assert calls["timeout"] == 60000
+    assert calls["retry"].attempts == 2 and 504 in calls["retry"].http_status_codes
     assert calls["mime"] == "application/json"
     assert calls["temp"] == 0.0
     assert parsed.target_object_description == "white mug"

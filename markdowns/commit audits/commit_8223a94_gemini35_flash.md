@@ -1,0 +1,13 @@
+# Gemini 3.5 Flash model update
+
+Base commit `8223a94`. The change makes Gemini 3.5 Flash the shared default for the instruction parser and robot pipeline. This follows the provider returning HTTP 404 for the previous Gemini 2.5 Flash model during a Blender replay.
+
+| Objective | Acceptance check | Observed evidence | Result |
+| --- | --- | --- | --- |
+| Use the requested Gemini model | The default parser and robot recipe select the exact `gemini-3.5-flash` ID | The parser and recipe reference the same constant. The ordinary pipeline and voice demo instantiate the default parser. The integration CLI passes the recipe model to voice transcription. The regression asserts the outgoing parser model and recipe agree on the requested ID. | Pass |
+| Mitigate HTTP 504 | Parsing, visual verification and transcription share a 60-second timeout and a retry policy capped at two total attempts, with HTTP 504 eligible for retry | All three Gemini client construction paths call the shared policy. The parser regression checks the timeout, attempt count and 504 handling. A strict live parse probe with the revised policy still ended with provider HTTP 504. | Pass for policy implementation. Live availability failed. |
+| Preserve scope | Commit the model configuration, timeout and retry policy, tests and this audit | Review distinguished the configuration changes from the pre-existing singleton shortcut in the same file. The candidate scope excludes that shortcut and generated replay logs and JSON. | Pass for candidate scope |
+| Verify local behavior | The integration tests and whitespace check pass | Both the primary agent and the auditor ran the suite and observed 19 passing tests. The primary agent reported a passing `git diff --check`, with line-ending notices. | Pass |
+| Retry Blender and export final decisions | Each replay writes the actual serialized decision and its log, retaining a null grasp when inference stops before selection | The six-scene replay wrote seven prompt decisions and the summary `test_logs/test_robot_pipeline_blender_summary_20261203_003028.json`. All seven 3.5 Flash requests returned HTTP 504 during parsing, so each exported decision has a null grasp. | Pass for replay and export |
+
+Overall verdict is pass for the model and retry policy candidate. The primary agent handled the narrowly scoped implementation directly and delegated the final audit independently. The recorded Blender replay predates the increased timeout and retry policy. The subsequent strict parse probe still returned HTTP 504, so live inference recovery remains blocked at the provider response. The updated model ID also changes the recipe fingerprint used by calibration records, so production acceptance needs calibration for the new recipe.

@@ -6,11 +6,25 @@ from typing import Any, Dict, List, Optional
 
 from ml_pipeline.interfaces import ParsedTask
 
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"
+
+
+def gemini_http_options():
+    from google.genai import types
+
+    return types.HttpOptions(
+        timeout=60000,
+        retry_options=types.HttpRetryOptions(
+            attempts=2, initial_delay=1.0, max_delay=3.0,
+            http_status_codes=[408, 429, 500, 502, 503, 504],
+        ),
+    )
+
 
 class InstructionParser:
     def __init__(
         self,
-        model_name: str = "gemini-2.5-flash",
+        model_name: str = DEFAULT_GEMINI_MODEL,
         *,
         strict: bool = False,
         api_key: Optional[str] = None,
@@ -78,7 +92,7 @@ class InstructionParser:
 
             client = genai.Client(
                 api_key=api_key,
-                http_options=types.HttpOptions(timeout=15000),
+                http_options=gemini_http_options(),
             )
             response = client.models.generate_content(
                 model=self.model_name,
@@ -161,7 +175,7 @@ class InstructionParser:
         )
         client = genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(timeout=15000),
+            http_options=gemini_http_options(),
         )
         response = client.models.generate_content(
             model=self.model_name,
