@@ -1,0 +1,11 @@
+ML worker: 'Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.'
+[ml] instruction (verbatim): 'Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.'
+[ml] parsed task: object='the wheel' action='pick' part=None avoid=None constraints=['Go to rest position first', 'put it on the right side of the given marker']
+[ml] detected 'the wheel' score 0.40 box [683, 397, 743, 455]
+[ml] decision: Missing calibrated score threshold
+[ml] object centre [-0.005, -0.265, 0.006] (top surface), width 18 mm, top z 0.058382699571112605, table z -0.004 (depth)
+[ml] note: no calibrated score threshold yet; using the best-ranked grasp
+[ml] note: ML jaw axis was near vertical; jaws set square to the arm
+[ml] note: elongated object: jaws close across its short side
+[ml] timings ms: {"parse": 2556, "detect": 783, "disambiguate": 2473, "segment": 243, "cloud": 12, "pose": 2, "generate": 6, "filter": 6, "score": 50, "decide": 0}
+[ml] wrote 3 waypoints to /home/duame/langgrasp_ui/work/targets.json

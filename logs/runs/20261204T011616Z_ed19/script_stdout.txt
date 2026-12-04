@@ -1,0 +1,6 @@
+ML worker: 'pick up the red cube'
+[ml] instruction (verbatim): 'pick up the red cube'
+[ml] parsed task: object='red cube' action='pick' part=None avoid=None constraints=[]
+[ml] detected 'red cube' score 0.81 box [573, 503, 658, 597]
+[ml] decision: no feasible candidates after platform filtering
+[ml] no targets: object 0.324 m from the base, outside 0.08..0.31 m

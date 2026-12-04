@@ -1,0 +1,18 @@
+00:39:35  running ml_semantic_grasp.py: 'Pick up the red cube.'
+00:39:42  saved ml_semantic_grasp.py
+00:39:51    | ML worker: 'Pick up the red cube.'
+00:39:51    | [ml] instruction (verbatim): 'Pick up the red cube.'
+00:39:51    | [ml] parsed task: object='red cube' action='pick' part=None avoid=None constraints=[]
+00:39:51    | [ml] detected 'red cube' score 0.73 box [550, 469, 633, 561]
+00:39:51    | [ml] decision: Missing calibrated score threshold
+00:39:51    | [ml] object centre [-0.111, -0.277, 0.004] (top surface), width 50 mm, top z 0.03781439035232673, table z -0.006 (depth)
+00:39:51    | [ml] note: no calibrated score threshold yet; using the best-ranked grasp
+00:39:51    | [ml] note: square or round object: jaws close sideways (perpendicular to the base->object direction)
+00:39:51    | [ml] timings ms: {"parse": 5077, "detect": 668, "disambiguate": 9014, "segment": 309, "cloud": 11, "pose": 4, "generate": 9, "filter": 5, "score": 59, "decide": 0}
+00:39:51    | [ml] wrote 3 waypoints to /home/duame/langgrasp_ui/work/targets.json
+00:39:51  script finished in 16.2s - 3 target(s), valid=True
+00:39:51    plan grasp: OK - travel (min 82 mm above table); hover 8 cm up, 7 cm straight down at 80 deg tilt; fingertips 20 mm off the object centre (fixed jaw, object 50 mm wide); STOPS 10 mm above the target (table in the way at this tilt); lowest gripper point 14 mm above table
+00:39:51    plan close: OK - same point as the previous waypoint: no motion; lowest gripper point 14 mm above table
+00:39:51    plan lift: OK - 5 step(s) up; lowest gripper point 21 mm above table
+00:39:51  IK + plan: 3/3 waypoints OK (table at z -0.006 m)
+00:39:52  captured 1280x720, depth valid 80%

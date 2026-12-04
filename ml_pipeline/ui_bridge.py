@@ -166,6 +166,41 @@ def jaw_from_depth(obj, step_deg=2.0, elongated_ratio=1.3):
             "shape": "elongated" if elongated else "square or round"}
 
 
+ALT_OFFSETS_DEG = (90, 45, -45, 20, -20, 65, -65, 10, -10, 35, -35)
+
+
+def jaw_alternatives(obj, jaw, settings, max_n=10):
+    """Other jaw directions for retries, best first: the primary rotated by the
+    offsets above (90 deg = closing on the other pair of faces). Each gets its own
+    width measured from depth along that direction; ones the jaws cannot span are
+    left out. Rotating about the vertical keeps the approach straight down."""
+    top, band = obj.get("top_xy"), obj.get("band_xy")
+    clouds = [c for c in (top, band) if c is not None and len(c) >= 30]
+    if not clouds:
+        return []
+    base = np.arctan2(jaw[1], jaw[0])
+    out, seen = [], set()
+    for off in ALT_OFFSETS_DEG:
+        th = base + np.radians(off)
+        axis = np.array([np.cos(th), np.sin(th)])
+        if axis[0] < 0 or (abs(axis[0]) < 1e-9 and axis[1] < 0):
+            axis = -axis                     # a jaw axis and its negative are the same grasp
+        key = round(float(np.degrees(np.arctan2(axis[1], axis[0]))) % 180)
+        if key in seen:
+            continue
+        seen.add(key)
+        width = max(_span(c, axis)[1] - _span(c, axis)[0] for c in clouds)
+        open_w = width + settings.open_margin_m
+        if open_w > GRIPPER_WIDTH_MAX_M:
+            continue
+        out.append({"rotation_deg": off, "jaw_axis_base": [float(axis[0]), float(axis[1]), 0.0],
+                    "object_width_m": float(width), "open_width_m": float(open_w),
+                    "close_width_m": float(max(0.0, width - settings.squeeze_m))})
+        if len(out) >= max_n:
+            break
+    return out
+
+
 def geometry_grasp(obj):
     """Top-down grasp from the object cloud alone: jaws across its narrow side."""
     xy = np.asarray(obj["points_xy"], dtype=float)
@@ -186,7 +221,13 @@ def build_targets(decision: dict, obj: dict | None, instruction: str,
     Raises ``ValueError`` with a plain reason when no safe target exists.
     """
     best = decision.get("best")
-    obj = obj or {}
+    # Mannat (04 Dec): no detection, no run. Without a detected and measured
+    # object nothing is written, so the UI has nothing to plan or execute.
+    if (extra or {}).get("detection") is None and "detection" in (extra or {}):
+        raise ValueError(f"nothing detected: {decision.get('reason') or 'no target object in the scene'}")
+    if not obj or obj.get("points_xy") is None or len(obj["points_xy"]) < 30:
+        raise ValueError("nothing detected: the object has no usable depth points"
+                         + (f" ({decision.get('reason')})" if not decision.get("accepted") else ""))
     notes = []
     if best is None:
         # The ML side-grasp filter models a horizontal approach. The server picks
@@ -253,6 +294,9 @@ def build_targets(decision: dict, obj: dict | None, instruction: str,
         "generated_by": "ml_pipeline.ui_bridge",
         "table_z_base": table_z,
         "object_width_m": width,
+        # Optional, for retries (server may ignore): other jaw directions about the
+        # same centre and height, each with its own measured opening and squeeze.
+        "grasp_alternatives": jaw_alternatives(obj, jaw, settings),
         "object": {"centre_base": [float(v) for v in pos], "width_m": width,
                    "top_z_base": None if top_z is None else float(top_z),
                    "centre_from": centre_source,

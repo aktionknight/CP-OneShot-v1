@@ -1,0 +1,120 @@
+{
+ "instruction": "Pick up the cube, put it on the right side of the marker.",
+ "decision": {
+  "accepted": false,
+  "reason": "Missing calibrated score threshold",
+  "confidence": 0.7510258755107839,
+  "best": {
+   "position_base": [
+    0.008870443762266464,
+    -0.25016189021172197,
+    0.02048773633400866
+   ],
+   "approach_base": [
+    0.03543654263932809,
+    -0.9993719284859722,
+    0.0
+   ],
+   "width_m": 0.05985514248730707,
+   "roll_rad": 0.7200546091456835,
+   "g_geometric": 0.7709936209015982,
+   "g_semantic_raw": 0.0034790709614753723,
+   "g_semantic": 0.7310581301199697,
+   "score": 0.7510258755107839,
+   "patch_uv": [
+    715.7233536381773,
+    418.94657965221774
+   ],
+   "reachable": true,
+   "reject_reason": null
+  },
+  "n_candidates_raw": 10,
+  "n_candidates_feasible": 2,
+  "score_spread": 0.22008499628245215,
+  "instruction": "Pick up the cube, put it on the right side of the marker.",
+  "constraints": [
+   "put it on the right side of the marker"
+  ],
+  "grip_effort_scale": 1.0,
+  "alpha": 0.5,
+  "beta": 0.5,
+  "threshold": 1.0,
+  "schema_version": "1.0",
+  "timings_ms": {
+   "parse": 2207.0132779999767,
+   "detect": 523.3452550000948,
+   "disambiguate": 7810.87974500042,
+   "segment": 425.89434100045764,
+   "cloud": 4.545152999526181,
+   "pose": 0.3166880005665007,
+   "generate": 5.352513999241637,
+   "filter": 6.827522000094177,
+   "score": 34.282607000022836,
+   "decide": 0.013316000149643514
+  }
+ },
+ "model_recipe": {
+  "parser": "gemini-3.5-flash-lite",
+  "detector": "IDEA-Research/grounding-dino-tiny",
+  "segmenter": "facebook/sam2.1-hiera-tiny",
+  "scorer": "openai/clip-vit-base-patch32",
+  "geometry": "so-arm100-measured-2026-12-02",
+  "grounding": "verified-instance-and-part-mask-contrastive-v2"
+ },
+ "task": {
+  "raw_instruction": "Pick up the cube, put it on the right side of the marker.",
+  "target_object": "cube",
+  "action": "pick",
+  "target_part": null,
+  "avoid_part": null,
+  "constraints": [
+   "put it on the right side of the marker"
+  ]
+ },
+ "detection": {
+  "label": "cube",
+  "box": [
+   672.5499267578125,
+   368.68133544921875,
+   752.7151489257812,
+   457.47027587890625
+  ],
+  "score": 0.5645227432250977
+ },
+ "rejections": [
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene"
+ ],
+ "n_ranked": 2,
+ "object": {
+  "n_points": 1653,
+  "centroid_base": [
+   -0.001965351687225142,
+   -0.2467354003338629,
+   0.03603189319980937
+  ],
+  "top_centre_xy": [
+   0.007320080846852775,
+   -0.24431437665817735
+  ],
+  "z_bottom": 0.0028762412379018574,
+  "z_top": 0.03981344658722787,
+  "circle_xy": {
+   "centre": [
+    0.010079330668357736,
+    -0.24294845424199543
+   ],
+   "radius": 0.024228830454967498,
+   "median_resid_m": 0.0020314148243338083,
+   "n": 621
+  },
+  "table_z_base": -0.0029739993403844756,
+  "table_source": "depth"
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "schema": "langgrasp-run/1",
+ "run_id": "20261204T011334Z_d349",
+ "started_utc": "2026-12-04T01:13:34+00:00",
+ "script_name": "ml_semantic_grasp.py",
+ "instruction": "Pick up the red cube on the left of the marker.",
+ "scene_meta": {
+  "stamp": 1796346814.6310377,
+  "K": [
+   [
+    643.273193359375,
+    0.0,
+    642.115966796875
+   ],
+   [
+    0.0,
+    642.6090087890625,
+    365.2928771972656
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "dist": [
+   -0.05368427187204361,
+   0.06379257887601852,
+   -0.0007979869260452688,
+   0.0012379206018522382,
+   -0.020517628639936447
+  ],
+  "T_base_cam": [
+   [
+    0.8765733479799795,
+    -0.38689018185972046,
+    0.28624317073377087,
+    -0.1673822965661769
+   ],
+   [
+    -0.4795938043662116,
+    -0.7517944462453143,
+    0.4525426978841282,
+    -0.4167189681209356
+   ],
+   [
+    0.040111699349619376,
+    -0.5339673190142388,
+    -0.8445531089280485,
+    0.46057219712936986
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "joints": {
+   "Shoulder_Rotation": -0.009203884727313847,
+   "Shoulder_Pitch": -1.569031688316509,
+   "Elbow": 1.2765897903946668,
+   "Wrist_Pitch": 0.7070552001114789,
+   "Wrist_Roll": -1.5830681730979816
+  },
+  "rgb_shape": [
+   720,
+   1280,
+   3
+  ],
+  "depth_valid_frac": 0.7947547743055555
+ },
+ "calibration": {
+  "file": "/home/duame/.ros/so_arm_handeye.json",
+  "present": true,
+  "sha256_12": "a539a09c4f7c",
+  "modified_utc": "2026-12-03T23:16:37+00:00",
+  "method": "wide sweep + reprojection LSQ (4 Dec 2026)",
+  "n_samples": 41,
+  "heldout_marker_mm_median": 4.803960557172133,
+  "joint_offsets_deg": {
+   "Shoulder_Pitch": 2.298371962177994,
+   "Elbow": 0.8092227841048047,
+   "Wrist_Pitch": 7.815966349165603,
+   "Wrist_Roll": -90.0
+  }
+ },
+ "files": [
+  "rgb.png",
+  "depth.npy",
+  "meta.json"
+ ],
+ "_dir": "/mnt/e/code/Github/CP-OneShot-v1/logs/runs/20261204T011334Z_d349",
+ "status": "started",
+ "failure_reason": null,
+ "updated_utc": "2026-12-04T01:23:14+00:00"
+}

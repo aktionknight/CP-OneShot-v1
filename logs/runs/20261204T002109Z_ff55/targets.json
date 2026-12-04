@@ -1,0 +1,132 @@
+{
+ "instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+ "generated_by": "ml_pipeline.ui_bridge",
+ "table_z_base": -0.0036599723119902783,
+ "object_width_m": 0.01756641143788351,
+ "object": {
+  "centre_base": [
+   -0.00492735430239917,
+   -0.26456674032026856,
+   0.006340027688009722
+  ],
+  "width_m": 0.01756641143788351,
+  "top_z_base": 0.058382699571112605,
+  "centre_from": "top surface",
+  "table_from": "depth"
+ },
+ "ml": {
+  "accepted": false,
+  "reason": "Missing calibrated score threshold",
+  "confidence": 0.7792273677053085,
+  "uncalibrated": true,
+  "grasp_ml": {
+   "position_base": [
+    0.004403189302277552,
+    -0.26878582342894597,
+    0.03504356306362291
+   ],
+   "approach_base": [
+    0.016379578875592857,
+    -0.9998658456992409,
+    0.0
+   ],
+   "width_m": 0.05150394077733488,
+   "roll_rad": 1.5619170689012132,
+   "g_geometric": 0.8273964485837255,
+   "g_semantic_raw": 0.0032135024666786194,
+   "g_semantic": 0.7310582868268914,
+   "score": 0.7792273677053085,
+   "patch_uv": [
+    726.6697513440802,
+    432.1427700028879
+   ],
+   "reachable": true,
+   "reject_reason": null
+  },
+  "notes": [
+   "no calibrated score threshold yet; using the best-ranked grasp",
+   "ML jaw axis was near vertical; jaws set square to the arm",
+   "elongated object: jaws close across its short side"
+  ],
+  "detection": {
+   "label": "the wheel",
+   "box": [
+    683.0859375,
+    397.3473815917969,
+    742.757568359375,
+    454.5810852050781
+   ],
+   "score": 0.4013145864009857
+  },
+  "task": {
+   "raw_instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+   "target_object": "the wheel",
+   "action": "pick",
+   "target_part": null,
+   "avoid_part": null,
+   "constraints": [
+    "Go to rest position first",
+    "put it on the right side of the given marker"
+   ]
+  }
+ },
+ "targets": [
+  {
+   "name": "grasp",
+   "position_base": [
+    -0.00492735430239917,
+    -0.26456674032026856,
+    0.006340027688009722
+   ],
+   "approach_base": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "jaw_axis_base": [
+    0.9135454576426009,
+    0.4067366430758002,
+    0.0
+   ],
+   "gripper_width_m": 0.04256641143788351
+  },
+  {
+   "name": "close",
+   "position_base": [
+    -0.00492735430239917,
+    -0.26456674032026856,
+    0.006340027688009722
+   ],
+   "approach_base": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "jaw_axis_base": [
+    0.9135454576426009,
+    0.4067366430758002,
+    0.0
+   ],
+   "gripper_width_m": 0.0
+  },
+  {
+   "name": "lift",
+   "position_base": [
+    -0.00492735430239917,
+    -0.26456674032026856,
+    0.061340027688009724
+   ],
+   "approach_base": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "jaw_axis_base": [
+    0.9135454576426009,
+    0.4067366430758002,
+    0.0
+   ],
+   "gripper_width_m": 0.0
+  }
+ ]
+}

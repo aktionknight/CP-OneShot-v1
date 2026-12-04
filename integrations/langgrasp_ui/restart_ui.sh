@@ -4,6 +4,15 @@
 source /opt/ros/jazzy/setup.bash
 source ~/ros2_ws/install/setup.bash
 cd ~/langgrasp_ui || exit 1
+# Refuse while the arm is executing (busy covers run, execute and home).
+if [[ " $* " != *" --force "* ]] && curl -s -m 3 localhost:8080/api/status | python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin).get("busy") else 1)' 2>/dev/null; then
+    echo "server is busy (Execute or Run in progress); not restarting. Try again when it finishes."
+    exit 1
+fi
+# --ml: also restart the ML worker so changes to ml_pipeline/ load (cold load ~2.5 min)
+if [[ " $* " == *" --ml "* ]]; then
+    pkill -f "ml_pipeline.ui_bridge --serve" && sleep 2
+fi
 pkill -f "^python3 server.py" && sleep 2
 pkill -9 -f "^python3 server.py" && sleep 1   # it can ignore SIGTERM while holding :8080
 setsid nohup python3 server.py > server.log 2>&1 < /dev/null &

@@ -1,0 +1,43 @@
+{
+ "instruction": "\u092f\u0947 \u092c\u093e\u0924 \u0938\u0947 \u092e\u093e\u0928\u0924\u0940",
+ "decision": {
+  "accepted": false,
+  "reason": "Unsupported pick action: unknown",
+  "confidence": 0.0,
+  "best": null,
+  "n_candidates_raw": 0,
+  "n_candidates_feasible": 0,
+  "score_spread": 0.0,
+  "instruction": "\u092f\u0947 \u092c\u093e\u0924 \u0938\u0947 \u092e\u093e\u0928\u0924\u0940",
+  "constraints": [],
+  "grip_effort_scale": 1.0,
+  "alpha": 0.5,
+  "beta": 0.5,
+  "threshold": 1.0,
+  "schema_version": "1.0",
+  "timings_ms": {
+   "parse": 5976.586065999982,
+   "decide": 0.007934000677778386
+  }
+ },
+ "model_recipe": {
+  "parser": "gemini-3.5-flash-lite",
+  "detector": "IDEA-Research/grounding-dino-tiny",
+  "segmenter": "facebook/sam2.1-hiera-tiny",
+  "scorer": "openai/clip-vit-base-patch32",
+  "geometry": "so-arm100-measured-2026-12-02",
+  "grounding": "verified-instance-and-part-mask-contrastive-v2"
+ },
+ "task": {
+  "raw_instruction": "\u092f\u0947 \u092c\u093e\u0924 \u0938\u0947 \u092e\u093e\u0928\u0924\u0940",
+  "target_object": "unknown",
+  "action": "unknown",
+  "target_part": null,
+  "avoid_part": null,
+  "constraints": []
+ },
+ "detection": null,
+ "rejections": [],
+ "n_ranked": 0,
+ "object": null
+}

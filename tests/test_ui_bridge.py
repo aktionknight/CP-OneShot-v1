@@ -76,30 +76,62 @@ def test_grasp_tip_is_10_mm_above_table_for_any_height():
     assert targets["targets"][0]["position_base"][2] == pytest.approx(0.037 + 0.010)
 
 
+def can(**kw):
+    return measure_object(can_cloud(**kw), table_cloud())
+
+
 def test_vertical_ml_jaws_replaced_by_horizontal():
-    targets = build_targets(decision(roll=np.pi / 2), None, "x")
+    targets = build_targets(decision(roll=np.pi / 2), can(), "x")
     jaw = np.array(targets["targets"][0]["jaw_axis_base"])
     assert jaw[2] == 0 and any("near vertical" in n for n in targets["ml"]["notes"])
 
 
 def test_refuses_unreachable_too_wide_and_rejected():
     with pytest.raises(ValueError, match="from the base"):
-        build_targets(decision(position=(0.0, -0.40, 0.09)), None, "x")
+        build_targets(decision(position=(0.0, -0.40, 0.09)), can(centre=(0.0, -0.40)), "x")
     with pytest.raises(ValueError, match="jaws open only"):
-        build_targets(decision(width=0.13), None, "x")
+        build_targets(decision(width=0.13), can(radius=0.07), "x")
     with pytest.raises(ValueError, match="rejected"):
-        build_targets(decision(reason="No target object detected"), None, "x")
+        build_targets(decision(reason="Grasp scored below threshold"), can(), "x")
     with pytest.raises(ValueError, match="rejected"):
-        build_targets(decision(), None, "x", TargetSettings(allow_uncalibrated=False))
+        build_targets(decision(), can(), "x", TargetSettings(allow_uncalibrated=False))
     nothing = decision()
     nothing["best"] = None
     with pytest.raises(ValueError, match="no grasp"):
-        build_targets(nothing, None, "x")
+        build_targets(nothing, can(), "x")
+
+
+def test_nothing_detected_writes_no_targets():
+    """Mannat (04 Dec): only attempt a run when something is detected."""
+    with pytest.raises(ValueError, match="nothing detected: No target object detected"):
+        build_targets(decision(reason="No target object detected"), None, "x",
+                      extra={"detection": None, "task": {}})
+    with pytest.raises(ValueError, match="nothing detected"):       # detected, no depth
+        build_targets(decision(), None, "x", extra={"detection": {"label": "can"}})
+    with pytest.raises(ValueError, match="nothing detected"):
+        build_targets(decision(), {"points_xy": np.zeros((5, 2))}, "x")
 
 
 def test_accepted_decision_has_no_uncalibrated_flag():
-    targets = build_targets(decision(accepted=True, reason="score 0.6 >= threshold 0.5"), None, "x")
-    assert targets["ml"]["uncalibrated"] is False and targets["ml"]["notes"] == []
+    targets = build_targets(decision(accepted=True, reason="score 0.6 >= threshold 0.5"), can(), "x")
+    assert targets["ml"]["uncalibrated"] is False
+    assert not any("calibrated" in n for n in targets["ml"]["notes"])
+
+
+def test_grasp_alternatives_vary_the_jaw_and_fit_the_gripper():
+    box = np.array([[x, y, z] for x in np.arange(-0.035, 0.0351, 0.0015)   # 70 x 20 mm box
+                    for y in np.arange(-0.21, -0.1899, 0.0015) for z in (0.02, 0.04)])
+    targets = build_targets(decision(position=(0.0, -0.2, 0.02)), measure_object(box, table_cloud(0.0)), "x")
+    alts = targets["grasp_alternatives"]
+    primary = np.array(targets["targets"][0]["jaw_axis_base"])
+    assert len(alts) >= 6 and alts[0]["rotation_deg"] == 90
+    assert alts[0]["object_width_m"] == pytest.approx(0.070, abs=0.004)   # the long side
+    for a in alts:
+        axis = np.array(a["jaw_axis_base"])
+        assert axis[2] == 0 and np.linalg.norm(axis) == pytest.approx(1)
+        assert abs(axis @ primary) < 0.999                                   # a real change
+        assert a["open_width_m"] <= ui_bridge.GRIPPER_WIDTH_MAX_M
+        assert a["close_width_m"] == pytest.approx(max(0, a["object_width_m"] - 0.035))
 
 
 def test_table_estimate_falls_back_when_implausible():
@@ -129,8 +161,9 @@ def test_scene_directory_end_to_end(tmp_path, monkeypatch):
             d.to_json = lambda: json.dumps(decision())
             return d, NS(detection=None, task=task, rejections=[], ranked=[])
 
-    targets, ml = ui_bridge.run(tmp_path, "pick up the can", target="red can", pipeline=FakePipeline())
-    assert ml["object"] is None and len(targets["targets"]) == 3
+    with pytest.raises(ValueError, match="nothing detected") as err:
+        ui_bridge.run(tmp_path, "pick up the can", target="red can", pipeline=FakePipeline())
+    assert err.value.ml_result["object"] is None and err.value.ml_result["detection"] is None
 
 
 def test_geometry_only_fallback_when_side_filter_rejects_all():

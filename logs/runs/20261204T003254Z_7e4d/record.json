@@ -1,0 +1,465 @@
+{
+ "schema": "langgrasp-run/1",
+ "run_id": "20261204T003254Z_7e4d",
+ "started_utc": "2026-12-04T00:32:54+00:00",
+ "script_name": "ml_semantic_grasp.py",
+ "instruction": "Pick up the red cube instead of the cone",
+ "scene_meta": {
+  "stamp": 1796344374.1832948,
+  "K": [
+   [
+    643.273193359375,
+    0.0,
+    642.115966796875
+   ],
+   [
+    0.0,
+    642.6090087890625,
+    365.2928771972656
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "dist": [
+   -0.05368427187204361,
+   0.06379257887601852,
+   -0.0007979869260452688,
+   0.0012379206018522382,
+   -0.020517628639936447
+  ],
+  "T_base_cam": [
+   [
+    0.8765733479799795,
+    -0.38689018185972046,
+    0.28624317073377087,
+    -0.1673822965661769
+   ],
+   [
+    -0.4795938043662116,
+    -0.7517944462453143,
+    0.4525426978841282,
+    -0.4167189681209356
+   ],
+   [
+    0.040111699349619376,
+    -0.5339673190142388,
+    -0.8445531089280485,
+    0.46057219712936986
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "joints": {
+   "Shoulder_Rotation": -0.0260776733940559,
+   "Shoulder_Pitch": -1.569031688316509,
+   "Elbow": 1.2765897903946668,
+   "Wrist_Pitch": 0.7085891808993647,
+   "Wrist_Roll": -1.59073807703741
+  },
+  "rgb_shape": [
+   720,
+   1280,
+   3
+  ],
+  "depth_valid_frac": 0.7990342881944444
+ },
+ "calibration": {
+  "file": "/home/duame/.ros/so_arm_handeye.json",
+  "present": true,
+  "sha256_12": "a539a09c4f7c",
+  "modified_utc": "2026-12-03T23:16:37+00:00",
+  "method": "wide sweep + reprojection LSQ (4 Dec 2026)",
+  "n_samples": 41,
+  "heldout_marker_mm_median": 4.803960557172133,
+  "joint_offsets_deg": {
+   "Shoulder_Pitch": 2.298371962177994,
+   "Elbow": 0.8092227841048047,
+   "Wrist_Pitch": 7.815966349165603,
+   "Wrist_Roll": -90.0
+  }
+ },
+ "files": [
+  "rgb.png",
+  "depth.npy",
+  "meta.json",
+  "script_stdout.txt",
+  "targets.json",
+  "ml_result.json"
+ ],
+ "_dir": "/mnt/e/code/Github/CP-OneShot-v1/logs/runs/20261204T003254Z_7e4d",
+ "status": "planned",
+ "failure_reason": null,
+ "updated_utc": "2026-12-04T01:23:14+00:00",
+ "script": {
+  "returncode": 0,
+  "seconds": 11.47,
+  "valid": true,
+  "validation": "3 target(s) valid",
+  "error": null,
+  "stdout": "ML worker: 'Pick up the red cube instead of the cone'\n[ml] instruction (verbatim): 'Pick up the red cube instead of the cone'\n[ml] parsed task: object='red cube' action='pick' part=None avoid=None constraints=['do not pick the cone', 'choose the red cube']\n[ml] detected 'red cube' score 0.75 box [765, 391, 851, 477]\n[ml] decision: no feasible candidates after platform filtering\n[ml] object centre [0.063, -0.297, 0.007] (top surface), width 42 mm, top z 0.04021441705478053, table z -0.003 (depth)\n[ml] note: no side grasp passed the ML filter; top-down grasp from the object mask only\n[ml] note: square or round object: jaws close sideways (perpendicular to the base->object direction)\n[ml] timings ms: {\"parse\": 1682, \"detect\": 589, \"disambiguate\": 7781, \"segment\": 383, \"cloud\": 11, \"pose\": 2, \"generate\": 8, \"filter\": 7, \"decide\": 0}\n[ml] wrote 3 waypoints to /home/duame/langgrasp_ui/work/targets.json\n",
+  "stderr": ""
+ },
+ "drift": {
+  "checked": false
+ },
+ "targets": {
+  "instruction": "Pick up the red cube instead of the cone",
+  "generated_by": "ml_pipeline.ui_bridge",
+  "table_z_base": -0.002563116773658919,
+  "object_width_m": 0.041860106686921764,
+  "object": {
+   "centre_base": [
+    0.0627343730139992,
+    -0.2965871387615631,
+    0.007436883226341081
+   ],
+   "width_m": 0.041860106686921764,
+   "top_z_base": 0.04021441705478053,
+   "centre_from": "top surface",
+   "table_from": "depth"
+  },
+  "ml": {
+   "accepted": false,
+   "reason": "no feasible candidates after platform filtering",
+   "confidence": 0.0,
+   "uncalibrated": true,
+   "grasp_ml": {
+    "position_base": [
+     0.0513290254678154,
+     -0.29641780136465834,
+     0.04021441705478053
+    ],
+    "approach_base": [
+     0.17062516793803853,
+     -0.9853360097277051,
+     0.0
+    ],
+    "jaw_axis_base": [
+     -0.7390554817344636,
+     -0.6736445612622726,
+     0.0
+    ],
+    "roll_rad": 0.0,
+    "width_m": 0.03985721863684208,
+    "score": null,
+    "source": "mask geometry"
+   },
+   "notes": [
+    "no side grasp passed the ML filter; top-down grasp from the object mask only",
+    "square or round object: jaws close sideways (perpendicular to the base->object direction)"
+   ],
+   "detection": {
+    "label": "red cube",
+    "box": [
+     764.884033203125,
+     390.67132568359375,
+     850.557861328125,
+     477.3114929199219
+    ],
+    "score": 0.7500270009040833
+   },
+   "task": {
+    "raw_instruction": "Pick up the red cube instead of the cone",
+    "target_object": "red cube",
+    "action": "pick",
+    "target_part": null,
+    "avoid_part": null,
+    "constraints": [
+     "do not pick the cone",
+     "choose the red cube"
+    ]
+   }
+  },
+  "targets": [
+   {
+    "name": "grasp",
+    "position_base": [
+     0.0627343730139992,
+     -0.2965871387615631,
+     0.007436883226341081
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "jaw_axis_base": [
+     0.9783531855082486,
+     0.20694212815631044,
+     0.0
+    ],
+    "gripper_width_m": 0.06686010668692177
+   },
+   {
+    "name": "close",
+    "position_base": [
+     0.0627343730139992,
+     -0.2965871387615631,
+     0.007436883226341081
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "jaw_axis_base": [
+     0.9783531855082486,
+     0.20694212815631044,
+     0.0
+    ],
+    "gripper_width_m": 0.00686010668692176
+   },
+   {
+    "name": "lift",
+    "position_base": [
+     0.0627343730139992,
+     -0.2965871387615631,
+     0.06243688322634108
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "jaw_axis_base": [
+     0.9783531855082486,
+     0.20694212815631044,
+     0.0
+    ],
+    "gripper_width_m": 0.00686010668692176
+   }
+  ]
+ },
+ "ml_result": {
+  "instruction": "Pick up the red cube instead of the cone",
+  "decision": {
+   "accepted": false,
+   "reason": "no feasible candidates after platform filtering",
+   "confidence": 0.0,
+   "best": null,
+   "n_candidates_raw": 12,
+   "n_candidates_feasible": 0,
+   "score_spread": 0.0,
+   "instruction": "Pick up the red cube instead of the cone",
+   "constraints": [
+    "do not pick the cone",
+    "choose the red cube"
+   ],
+   "grip_effort_scale": 1.0,
+   "alpha": 0.5,
+   "beta": 0.5,
+   "threshold": 1.0,
+   "schema_version": "1.0",
+   "timings_ms": {
+    "parse": 1682.118900000205,
+    "detect": 588.9341279998916,
+    "disambiguate": 7781.458121999094,
+    "segment": 382.91430000026594,
+    "cloud": 10.618309999699704,
+    "pose": 2.4316269991686568,
+    "generate": 7.963612999446923,
+    "filter": 6.7779229993902845,
+    "decide": 0.013488001059158705
+   }
+  },
+  "model_recipe": {
+   "parser": "gemini-3.5-flash-lite",
+   "detector": "IDEA-Research/grounding-dino-tiny",
+   "segmenter": "facebook/sam2.1-hiera-tiny",
+   "scorer": "openai/clip-vit-base-patch32",
+   "geometry": "so-arm100-measured-2026-12-02",
+   "grounding": "verified-instance-and-part-mask-contrastive-v2"
+  },
+  "task": {
+   "raw_instruction": "Pick up the red cube instead of the cone",
+   "target_object": "red cube",
+   "action": "pick",
+   "target_part": null,
+   "avoid_part": null,
+   "constraints": [
+    "do not pick the cone",
+    "choose the red cube"
+   ]
+  },
+  "detection": {
+   "label": "red cube",
+   "box": [
+    764.884033203125,
+    390.67132568359375,
+    850.557861328125,
+    477.3114929199219
+   ],
+   "score": 0.7500270009040833
+  },
+  "rejections": [
+   "radius 0.313 m outside [0.08, 0.31]",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene"
+  ],
+  "n_ranked": 0,
+  "object": {
+   "n_points": 1576,
+   "centroid_base": [
+    0.0513290254678154,
+    -0.29641780136465834,
+    0.035299843818840215
+   ],
+   "top_centre_xy": [
+    0.06194419999353662,
+    -0.29633521336287383
+   ],
+   "z_bottom": 0.0029334694272660916,
+   "z_top": 0.04021441705478053,
+   "circle_xy": {
+    "centre": [
+     0.06420480815872759,
+     -0.2940766392926584
+    ],
+    "radius": 0.02306448542424382,
+    "median_resid_m": 0.002174094237386173,
+    "n": 672
+   },
+   "table_z_base": -0.002563116773658919,
+   "table_source": "depth"
+  }
+ },
+ "plan": {
+  "joint_names": [
+   "Shoulder_Rotation",
+   "Shoulder_Pitch",
+   "Elbow",
+   "Wrist_Pitch",
+   "Wrist_Roll"
+  ],
+  "waypoints": [
+   {
+    "index": 0,
+    "name": "grasp",
+    "position_base": [
+     0.0627343730139992,
+     -0.2965871387615631,
+     0.007436883226341081
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "gripper_width_m": 0.06686010668692177,
+    "reachable": true,
+    "reason": "travel (min 82 mm above table); hover 8 cm up, 7 cm straight down at 80 deg tilt; fingertips 16 mm off the object centre (fixed jaw, object 42 mm wide); STOPS 10 mm above the target (table in the way at this tilt); lowest gripper point 14 mm above table",
+    "q": [
+     -0.30579,
+     0.42711,
+     -0.2539,
+     1.25627,
+     -1.66717
+    ],
+    "q_deg": [
+     -17.5,
+     24.5,
+     -14.5,
+     72.0,
+     -95.5
+    ],
+    "pos_err_mm": 10.99,
+    "dir_err_deg": 10,
+    "steps": 8,
+    "tilt_deg": 80,
+    "min_clear_mm": 14.4
+   },
+   {
+    "index": 1,
+    "name": "close",
+    "position_base": [
+     0.0627343730139992,
+     -0.2965871387615631,
+     0.007436883226341081
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "gripper_width_m": 0.00686010668692176,
+    "reachable": true,
+    "reason": "same point as the previous waypoint: no motion; lowest gripper point 14 mm above table",
+    "q": [
+     -0.30579,
+     0.42711,
+     -0.2539,
+     1.25627,
+     -1.66717
+    ],
+    "q_deg": [
+     -17.5,
+     24.5,
+     -14.5,
+     72.0,
+     -95.5
+    ],
+    "pos_err_mm": 10.99,
+    "dir_err_deg": 8.1,
+    "steps": 0,
+    "tilt_deg": 81.90355853372512,
+    "min_clear_mm": 14.4
+   },
+   {
+    "index": 2,
+    "name": "lift",
+    "position_base": [
+     0.0627343730139992,
+     -0.2965871387615631,
+     0.06243688322634108
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "gripper_width_m": 0.00686010668692176,
+    "reachable": true,
+    "reason": "5 step(s) up; lowest gripper point 22 mm above table",
+    "q": [
+     -0.3058,
+     0.35263,
+     -0.45671,
+     1.50638,
+     -1.66677
+    ],
+    "q_deg": [
+     -17.5,
+     20.2,
+     -26.2,
+     86.3,
+     -95.5
+    ],
+    "pos_err_mm": 1.65,
+    "dir_err_deg": 8.1,
+    "steps": 5,
+    "tilt_deg": 81.90355853372512,
+    "min_clear_mm": 21.6
+   }
+  ],
+  "all_reachable": true,
+  "table_z_base": -0.002563116773658919,
+  "error": null,
+  "planned_utc": "2026-12-04T00:33:05+00:00"
+ }
+}

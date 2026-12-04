@@ -1,0 +1,10 @@
+ML worker: 'Pick up the red cube instead of the cone'
+[ml] instruction (verbatim): 'Pick up the red cube instead of the cone'
+[ml] parsed task: object='red cube' action='pick' part=None avoid=None constraints=['do not pick the cone', 'choose the red cube']
+[ml] detected 'red cube' score 0.75 box [765, 391, 851, 477]
+[ml] decision: no feasible candidates after platform filtering
+[ml] object centre [0.063, -0.297, 0.007] (top surface), width 42 mm, top z 0.04021441705478053, table z -0.003 (depth)
+[ml] note: no side grasp passed the ML filter; top-down grasp from the object mask only
+[ml] note: square or round object: jaws close sideways (perpendicular to the base->object direction)
+[ml] timings ms: {"parse": 1682, "detect": 589, "disambiguate": 7781, "segment": 383, "cloud": 11, "pose": 2, "generate": 8, "filter": 7, "decide": 0}
+[ml] wrote 3 waypoints to /home/duame/langgrasp_ui/work/targets.json

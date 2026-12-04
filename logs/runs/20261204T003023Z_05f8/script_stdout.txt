@@ -1,0 +1,5 @@
+ML worker: 'douleur douleur'
+[ml] instruction (verbatim): 'douleur douleur'
+[ml] parsed task: object='unknown' action='none' part=None avoid=None constraints=[]
+[ml] decision: Unsupported pick action: none
+[ml] no targets: no grasp: Unsupported pick action: none

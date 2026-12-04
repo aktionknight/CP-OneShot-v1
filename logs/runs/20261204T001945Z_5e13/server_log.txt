@@ -1,0 +1,10 @@
+00:19:45  running close_lift.py: 'Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.'
+00:19:45  script FAILED (exit 2) after 0.1s
+00:19:47  saved close_lift.py
+00:19:50  saved close_lift.py
+00:19:50  saved close_lift.py
+00:19:50  saved close_lift.py
+00:19:50  saved close_lift.py
+00:19:50  saved close_lift.py
+00:20:32  saved close_lift.py
+00:20:33  captured 1280x720, depth valid 79%

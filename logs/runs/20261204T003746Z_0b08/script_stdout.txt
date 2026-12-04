@@ -1,0 +1,5 @@
+ML worker: 'Pick up the object that is on the right of the marker.'
+[ml] instruction (verbatim): 'Pick up the object that is on the right of the marker.'
+[ml] parsed task: object='the object on the right of the marker' action='pick' part=None avoid=None constraints=['must be on the right of the marker']
+[ml] decision: No target object detected
+[ml] no targets: no grasp: No target object detected

@@ -1,0 +1,62 @@
+00:25:41  running ml_semantic_grasp.py: 'Pick up the cube, put it on the right side of the marker.'
+00:25:53    | ML worker: 'Pick up the cube, put it on the right side of the marker.'
+00:25:53    | [ml] instruction (verbatim): 'Pick up the cube, put it on the right side of the marker.'
+00:25:53    | [ml] parsed task: object='cube' action='pick' part=None avoid=None constraints=['put it on the right side of the marker']
+00:25:53    | [ml] detected 'cube' score 0.56 box [673, 369, 753, 457]
+00:25:53    | [ml] decision: Missing calibrated score threshold
+00:25:53    | [ml] object centre [0.01, -0.244, 0.007] (top surface), width 43 mm, top z 0.03981344658722787, table z -0.003 (depth)
+00:25:53    | [ml] note: no calibrated score threshold yet; using the best-ranked grasp
+00:25:53    | [ml] note: square or round object: jaws close sideways (perpendicular to the base->object direction)
+00:25:53    | [ml] timings ms: {"parse": 2207, "detect": 523, "disambiguate": 7811, "segment": 426, "cloud": 5, "pose": 0, "generate": 5, "filter": 7, "score": 34, "decide": 0}
+00:25:53    | [ml] wrote 3 waypoints to /home/duame/langgrasp_ui/work/targets.json
+00:25:53  script finished in 12.0s - 3 target(s), valid=True
+00:25:54    plan grasp: OK - straight line failed (step 4/12 (fingertips z 0.081)): full approach instead; travel (min 82 mm above table); hover 8 cm up, 7 cm straight down at 80 deg tilt; fingertips 16 mm off the object centre (fixed jaw, object 43 mm wide); STOPS 10 mm above the target (table in the way at this tilt); lowest gripper point 14 mm above table
+00:25:54    plan close: OK - same point as the previous waypoint: no motion; lowest gripper point 14 mm above table
+00:25:54    plan lift: OK - 5 step(s) up; lowest gripper point 21 mm above table
+00:25:54  IK + plan: 3/3 waypoints OK (table at z -0.003 m)
+00:26:05    plan grasp: OK - straight line failed (step 4/12 (fingertips z 0.081)): full approach instead; travel (min 82 mm above table); hover 8 cm up, 7 cm straight down at 80 deg tilt; fingertips 16 mm off the object centre (fixed jaw, object 43 mm wide); STOPS 10 mm above the target (table in the way at this tilt); lowest gripper point 14 mm above table
+00:26:05    plan close: OK - same point as the previous waypoint: no motion; lowest gripper point 14 mm above table
+00:26:05    plan lift: OK - 5 step(s) up; lowest gripper point 21 mm above table
+00:26:05  IK + plan: 3/3 waypoints OK (table at z -0.003 m)
+00:26:16    grasp: gripper -> 68 mm (-0.766 rad)
+00:26:16    grasp: travel to hover (3.9 s)
+00:26:21    grasp hover: 20.2 mm off -- aiming past: Elbow -5.0
+00:26:22    grasp: above target, 3.5 mm off
+00:26:24    grasp: not descending (0.080 vs 0.067) -- retrying without sag bias
+00:26:30    grasp: 8.7 mm off -- aiming past: Elbow +2.4, Wrist_Pitch -4.8
+00:26:32    grasp: 5.8 mm off -- aiming past: Wrist_Pitch -0.7
+00:26:33    grasp: aiming further did nothing (5.8 -> 11.3 mm) -- something is in the way; holding position
+00:26:33    grasp: BLOCKED - 11.3 mm off  (Elbow -2.6)
+00:26:46    grasp: backed off 8 cm up
+00:26:46    grasp: RETRY 2/3 after 'blocked'
+00:26:46    grasp: travel to hover (2.5 s)
+00:26:49    grasp hover: 38.3 mm off -- aiming past: Shoulder_Pitch -6.8, Elbow -4.6
+00:26:51    grasp hover: 23.6 mm off -- aiming past: Shoulder_Pitch -12.0, Elbow -5.4
+00:26:53    grasp hover: 17.3 mm off -- aiming past: Shoulder_Pitch -5.0, Elbow -6.2
+00:26:54    grasp: above target, 12.5 mm off
+00:26:57    grasp: not descending (0.097 vs 0.067) -- retrying without sag bias
+00:27:02    grasp: 3.2 mm off -- aiming past: Wrist_Pitch -1.0
+00:27:04    grasp: aiming further did nothing (3.2 -> 3.7 mm) -- something is in the way; holding position
+00:27:04    grasp: reached - 3.7 mm off
+00:27:06    close: gripper -> 8 mm (-1.463 rad)
+00:27:06    close: reached - 3.9 mm off
+00:27:08    lift: gripper -> 8 mm (-1.463 rad)
+00:27:09    lift: 12 mm below plan -- halving sag bias
+00:27:11    lift: 22 mm below plan -- halving sag bias
+00:27:12    lift: 27 mm below plan -- halving sag bias
+00:27:14    lift: 31 mm below plan -- halving sag bias
+00:27:15    lift: 31 mm below plan -- halving sag bias
+00:27:15    lift: 40.9 mm off -- aiming past: Shoulder_Pitch -5.9, Elbow -5.8
+00:27:17    lift: 21.0 mm off -- aiming past: Shoulder_Pitch -11.7, Elbow -5.8
+00:27:19    lift: aiming further did nothing (21.0 -> 21.0 mm) -- something is in the way; holding position
+00:27:19    lift: BLOCKED - 21.0 mm off  (Shoulder_Pitch -5.9)
+00:29:02  homing: rising 5 cm straight up first
+00:29:10  homing: rise stopped early (step 6/6 (fingertips z 0.097): 17.9 mm off; tilt 6.7 deg off; joints at limit: Wrist_Pitch)
+00:29:10  homing to rest pose [-0.9, -91.7, 72.9, 39.8, -90.9] (path min 59 mm above table)
+00:29:16    at rest, worst joint 3.0 deg off  (Shoulder_Pitch -3.0, Wrist_Pitch -1.2)
+00:29:23  homing to rest pose [-0.9, -91.7, 72.9, 39.8, -90.9] (path min 102 mm above table)
+00:29:28    at rest, worst joint 3.1 deg off  (Shoulder_Pitch -3.1, Elbow -2.0, Wrist_Pitch -1.4)
+00:29:48  homing to rest pose [-0.9, -91.7, 72.9, 39.8, -90.9] (path min 103 mm above table)
+00:29:53    at rest, worst joint 2.9 deg off  (Shoulder_Pitch -1.4, Elbow -2.9)
+00:30:09  [voice] heard: 'Ja.'
+00:30:10  captured 1280x720, depth valid 80%

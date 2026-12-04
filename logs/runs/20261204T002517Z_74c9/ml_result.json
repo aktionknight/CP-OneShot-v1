@@ -1,0 +1,36 @@
+{
+ "instruction": "There is a",
+ "decision": {
+  "accepted": false,
+  "reason": "parse failed: Parser did not identify a target object",
+  "confidence": 0.0,
+  "best": null,
+  "n_candidates_raw": 0,
+  "n_candidates_feasible": 0,
+  "score_spread": 0.0,
+  "instruction": "There is a",
+  "constraints": [],
+  "grip_effort_scale": 1.0,
+  "alpha": 0.5,
+  "beta": 0.5,
+  "threshold": 1.0,
+  "schema_version": "1.0",
+  "timings_ms": {
+   "parse": 1019.3278849992566,
+   "decide": 0.3194390001226566
+  }
+ },
+ "model_recipe": {
+  "parser": "gemini-3.5-flash-lite",
+  "detector": "IDEA-Research/grounding-dino-tiny",
+  "segmenter": "facebook/sam2.1-hiera-tiny",
+  "scorer": "openai/clip-vit-base-patch32",
+  "geometry": "so-arm100-measured-2026-12-02",
+  "grounding": "verified-instance-and-part-mask-contrastive-v2"
+ },
+ "task": null,
+ "detection": null,
+ "rejections": [],
+ "n_ranked": 0,
+ "object": null
+}

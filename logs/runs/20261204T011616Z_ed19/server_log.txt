@@ -1,0 +1,10 @@
+01:16:16  running ml_semantic_grasp.py: 'pick up the red cube'
+01:16:34  ERROR TimeoutError: timed out
+01:16:46    | ML worker: 'pick up the red cube'
+01:16:46    | [ml] instruction (verbatim): 'pick up the red cube'
+01:16:46    | [ml] parsed task: object='red cube' action='pick' part=None avoid=None constraints=[]
+01:16:46    | [ml] detected 'red cube' score 0.81 box [573, 503, 658, 597]
+01:16:46    | [ml] decision: no feasible candidates after platform filtering
+01:16:46    | [ml] no targets: object 0.324 m from the base, outside 0.08..0.31 m
+01:16:46  script FAILED (exit 1) after 30.6s
+01:17:08  captured 1280x720, depth valid 79%

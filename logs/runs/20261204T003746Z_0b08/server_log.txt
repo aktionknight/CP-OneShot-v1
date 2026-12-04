@@ -1,0 +1,60 @@
+00:37:47  running ml_semantic_grasp.py: 'Pick up the object that is on the right of the marker.'
+00:37:49    | ML worker: 'Pick up the object that is on the right of the marker.'
+00:37:49    | [ml] instruction (verbatim): 'Pick up the object that is on the right of the marker.'
+00:37:49    | [ml] parsed task: object='the object on the right of the marker' action='pick' part=None avoid=None constraints=['must be on the right of the marker']
+00:37:49    | [ml] decision: No target object detected
+00:37:49    | [ml] no targets: no grasp: No target object detected
+00:37:49  script FAILED (exit 1) after 2.4s
+00:37:52    plan grasp: OK - travel (min 82 mm above table); hover 8 cm up, 7 cm straight down at 80 deg tilt; fingertips 16 mm off the object centre (fixed jaw, object 43 mm wide); STOPS 10 mm above the target (table in the way at this tilt); lowest gripper point 14 mm above table
+00:37:52    plan close: OK - same point as the previous waypoint: no motion; lowest gripper point 14 mm above table
+00:37:53    plan lift: OK - 5 step(s) up; lowest gripper point 22 mm above table
+00:37:53  IK + plan: 3/3 waypoints OK (table at z -0.003 m)
+00:37:56    grasp: gripper -> 68 mm (-0.767 rad)
+00:37:56    grasp: travel to hover (5.5 s)
+00:38:03    grasp hover: 23.9 mm off -- aiming past: Shoulder_Pitch -0.9, Elbow -5.4
+00:38:05    grasp hover: 11.5 mm off -- aiming past: Shoulder_Pitch -2.6, Elbow -6.6
+00:38:06    grasp hover: aiming further did nothing (11.5 -> 13.2 mm) -- something is in the way; holding position
+00:38:06    grasp: above target, 13.2 mm off
+00:38:07    grasp: 4 mm below plan -- halving sag bias
+00:38:17    grasp: 5 mm below plan -- halving sag bias
+00:38:17    grasp: 6.8 mm off -- aiming past: Shoulder_Pitch -4.8
+00:38:19    grasp: aiming further did nothing (6.8 -> 14.9 mm) -- something is in the way; holding position
+00:38:19    grasp: BLOCKED - 14.9 mm off  (Shoulder_Pitch -3.6)
+00:38:28    grasp: backed off 6 cm up (step 7/9 (fingertips z 0.069))
+00:38:28    grasp: RETRY 2/3 after 'blocked'
+00:38:28    grasp: travel to hover (2.5 s)
+00:38:32    grasp hover: 55.9 mm off -- aiming past: Shoulder_Pitch -9.8, Elbow -5.1
+00:38:34    grasp hover: 4.8 mm off -- aiming past: Shoulder_Pitch -9.8, Elbow -6.2
+00:38:35    grasp hover: aiming further did nothing (4.8 -> 5.1 mm) -- something is in the way; holding position
+00:38:35    grasp: above target, 5.1 mm off
+00:38:37    grasp: not descending (0.086 vs 0.067) -- retrying without sag bias
+00:38:41    grasp: 8 mm below plan -- halving sag bias
+00:38:43    grasp: 12 mm below plan -- halving sag bias
+00:38:44    grasp: 14 mm below plan -- halving sag bias
+00:38:44    grasp: 16.7 mm off -- aiming past: Shoulder_Pitch -3.6
+00:38:45    grasp: aiming further did nothing (16.7 -> 19.9 mm) -- something is in the way; holding position
+00:38:45    grasp: BLOCKED - 19.9 mm off  (Shoulder_Pitch -4.1)
+00:38:57  run 20261204T003746Z_0b08 marked: grasp failed
+00:38:57    grasp: backed off 7 cm up (step 8/9 (fingertips z 0.078))
+00:38:57    grasp: RETRY 3/3 after 'blocked'
+00:38:57    grasp: travel to hover (2.5 s)
+00:38:58  run 20261204T003746Z_0b08 marked: grasp failed
+00:38:58  run 20261204T003746Z_0b08 marked: grasp failed
+00:38:58  run 20261204T003746Z_0b08 marked: grasp failed
+00:38:58  run 20261204T003746Z_0b08 marked: grasp failed
+00:39:01    grasp hover: 58.4 mm off -- aiming past: Shoulder_Pitch -10.3, Elbow -5.1
+00:39:01  homing: rising 5 cm straight up first
+00:39:01  run 20261204T003746Z_0b08 marked: grasp failed
+00:39:02  run 20261204T003746Z_0b08 marked: grasp failed
+00:39:02    grasp hover: aiming further did nothing (58.4 -> 89.3 mm) -- something is in the way; holding position
+00:39:02    grasp: HOVER NOT REACHED (89.3 MM OFF) - 44.4 mm off  (Shoulder_Pitch +2.5, Elbow -7.1, Wrist_Pitch -8.1, Wrist_Roll -2.5)
+00:39:04  run 20261204T003746Z_0b08 marked: grasp failed
+00:39:06  homing: rising 2 cm straight up first
+00:39:08  homing: rise stopped early (step 6/7 (fingertips z 0.088): 20.0 mm off; tilt 8.3 deg off; joints at limit: Wrist_Pitch)
+00:39:09  homing to rest pose [-0.9, -91.7, 72.9, 39.8, -90.9] (path min 31 mm above table)
+00:39:10  homing: rise stopped early (step 3/8: joints would swing 34 deg in one step)
+00:39:10  homing to rest pose [-0.9, -91.7, 72.9, 39.8, -90.9] (path min 20 mm above table)
+00:39:16    at rest, worst joint 1.8 deg off  (Shoulder_Pitch -1.8)
+00:39:16    at rest, worst joint 1.8 deg off  (Shoulder_Pitch -1.8)
+00:39:34  [voice] heard: 'Pick up the red cube.'
+00:39:34  captured 1280x720, depth valid 80%

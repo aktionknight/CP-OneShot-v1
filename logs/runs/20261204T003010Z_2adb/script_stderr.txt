@@ -1,0 +1,2 @@
+usage: close_lift.py [-h] [--scene SCENE] [--out OUT]
+close_lift.py: error: unrecognized arguments: --instruction Ja.

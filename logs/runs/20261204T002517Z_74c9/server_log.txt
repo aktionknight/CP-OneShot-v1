@@ -1,0 +1,9 @@
+00:25:17  running ml_semantic_grasp.py: 'There is a'
+00:25:19    | ML worker: 'There is a'
+00:25:19    | [ml] instruction (verbatim): 'There is a'
+00:25:19    | [ml] decision: parse failed: Parser did not identify a target object
+00:25:19    | [ml] no targets: no grasp: parse failed: Parser did not identify a target object
+00:25:19  script FAILED (exit 1) after 1.2s
+00:25:20    at rest, worst joint 1.8 deg off  (Shoulder_Pitch -1.8)
+00:25:33  [voice] heard: 'Pick up the cube, put it on the right side of the marker.'
+00:25:33  captured 1280x720, depth valid 80%
