@@ -31,7 +31,7 @@ def measure(ref_path, img_path):
     a = cv2.imread(ref_path, cv2.IMREAD_GRAYSCALE)
     b = cv2.imread(img_path, cv2.IMREAD_GRAYSCALE)
     if a is None or b is None:
-        raise SystemExit(f"cannot read {ref_path if a is None else img_path}")
+        return None, f"cannot read {ref_path if a is None else img_path}"
     if a.shape != b.shape:
         return None, f"image sizes differ {a.shape} vs {b.shape}"
     orb = cv2.ORB_create(5000)

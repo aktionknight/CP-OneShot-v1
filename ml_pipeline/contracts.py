@@ -134,7 +134,7 @@ class GraspCandidate:
             return 90.0
         return float(np.degrees(np.arcsin(abs(a[2]) / n)))
 
-    def platform_filter(self) -> Tuple[bool, Optional[str]]:
+    def platform_filter(self, max_elevation_deg=APPROACH_ELEVATION_MAX_DEG) -> Tuple[bool, Optional[str]]:
         """Cheap checks every candidate must pass before scoring.
 
         This is not an optimisation. An unfiltered generator proposes grasps
@@ -145,9 +145,9 @@ class GraspCandidate:
         if not (REACH_MIN_M <= r <= REACH_MAX_M):
             return False, f"radius {r:.3f} m outside [{REACH_MIN_M}, {REACH_MAX_M}]"
         el = self.elevation_deg()
-        if el > APPROACH_ELEVATION_MAX_DEG:
+        if el > max_elevation_deg + 1e-8:
             return False, (f"approach {el:.0f} deg from horizontal; this arm cannot "
-                           f"exceed ~{APPROACH_ELEVATION_MAX_DEG:.0f} deg (no top-down)")
+                           f"exceed ~{max_elevation_deg:.0f} deg")
         if not (GRIPPER_WIDTH_MIN_M <= self.width_m <= GRIPPER_WIDTH_MAX_M):
             return False, f"width {self.width_m*1000:.0f} mm outside jaw range"
         return True, None

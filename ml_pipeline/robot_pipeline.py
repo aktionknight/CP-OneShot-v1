@@ -202,7 +202,7 @@ def _collides_with_scene(grasp, obstacle_points_base, clearance_m=0.018):
     return False
 
 
-def filter_grasps(candidates, constraints=(), obstacle_points_base=None):
+def filter_grasps(candidates, constraints=(), obstacle_points_base=None, *, platform_limits=None):
     upright = _has_keyword(constraints, ("upright", "level", "vertical"))
     max_upright_roll = np.deg2rad(20.0)
     feasible, rejected = [], []
@@ -214,7 +214,7 @@ def filter_grasps(candidates, constraints=(), obstacle_points_base=None):
                 or not 0 <= grasp.g_geometric <= 1):
             grasp.reachable, grasp.reject_reason = False, "invalid candidate geometry"
         else:
-            grasp.reachable, grasp.reject_reason = grasp.platform_filter()
+            grasp.reachable, grasp.reject_reason = grasp.platform_filter(**(platform_limits or {}))
             x, y = grasp.position_base[:2]
             ax, ay = grasp.approach_base[:2]
             if grasp.reachable and (not np.isclose(x * ay - y * ax, 0, atol=1e-5) or x * ax + y * ay <= 0):
@@ -232,12 +232,13 @@ def filter_grasps(candidates, constraints=(), obstacle_points_base=None):
 
 class RobotPipeline:
     def __init__(self, *, parser=None, detector=None, segmenter=None, clip=None,
-                 sampler=sample_side_grasps, pose_estimator=estimate_pose):
+                 sampler=sample_side_grasps, pose_estimator=estimate_pose, platform_limits=None):
         self.parser = parser if parser is not None else InstructionParser(MODEL_RECIPE["parser"], strict=True)
         self.detector = detector if detector is not None else GroundingDINODetector(MODEL_RECIPE["detector"], strict=True)
         self.segmenter = segmenter if segmenter is not None else SAM2BoxSegmenter(MODEL_RECIPE["segmenter"])
         self.clip = clip if clip is not None else CLIPModel(MODEL_RECIPE["scorer"], strict=True)
         self.sampler = sampler
+        self.platform_limits = platform_limits
         self.pose_estimator = pose_estimator
 
     def localize_part(self, scene, rgb, parsed, target, part):
@@ -272,10 +273,10 @@ class RobotPipeline:
         n_raw = 0
         threshold = config.threshold if config.threshold is not None else 1.0
 
-        def stage(name, operation, *args):
+        def stage(name, operation, *args, **kwargs):
             start = perf_counter()
             try:
-                return operation(*args)
+                return operation(*args, **kwargs)
             finally:
                 timings[name] = (perf_counter() - start) * 1000
 
@@ -355,7 +356,8 @@ class RobotPipeline:
             proposals = stage("generate", self.sampler, points_base)
             n_raw = len(proposals)
             feasible, diagnostics.rejections = stage(
-                "filter", filter_grasps, proposals, task.constraints, obstacle_base
+                "filter", filter_grasps, proposals, task.constraints, obstacle_base,
+                platform_limits=self.platform_limits
             )
             if not feasible:
                 return finish()

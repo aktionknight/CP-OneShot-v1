@@ -220,3 +220,31 @@ def test_rotated_square_is_not_treated_as_elongated():
     jaw = np.array(targets["targets"][0]["jaw_axis_base"][:2])
     assert abs(jaw @ (centre / np.linalg.norm(centre))) < 0.01   # sideways, within the centre estimate
     assert any("sideways" in n for n in targets["ml"]["notes"])
+
+def test_part_request_preserves_verified_grasp_and_blocks_fallback():
+    selected = decision(position=(0.016, -0.22, 0.11), width=0.024, roll=0.3)
+    tilt = np.radians(80)
+    approach = [0, -np.cos(tilt), -np.sin(tilt)]
+    selected["best"]["approach_base"] = approach
+    extra = {"task": {"target_part": "handle"}}
+    targets = build_targets(selected, can(), "pick by the handle", extra=extra)
+    grasp = targets["targets"][0]
+    assert targets["part_constrained"] and not targets["grasp_alternatives"]
+    assert targets["object_width_m"] == 0.024
+    assert grasp["position_base"] == [0.016, -0.22, 0.11]
+    assert grasp["approach_base"] == pytest.approx(approach)
+    assert grasp["jaw_axis_base"] == pytest.approx(ui_bridge.jaw_axis(approach, 0.3))
+    selected.update(best=None, reason=ui_bridge.NO_FEASIBLE_REASON)
+    with pytest.raises(ValueError, match="no grasp"):
+        build_targets(selected, can(), "pick by the handle", extra=extra)
+
+def test_steep_sample_respects_ui_and_legacy_platform_limits():
+    from ml_pipeline.grasp.side_sampler import sample_side_grasps
+    from ml_pipeline.robot_pipeline import filter_grasps
+
+    proposals = sample_side_grasps(can_cloud(), elevation_deg=80)
+    assert proposals
+    assert filter_grasps(proposals)[0] == []
+    feasible, _ = filter_grasps(proposals, platform_limits={"max_elevation_deg": 90})
+    assert feasible
+    assert all(g.elevation_deg() == pytest.approx(80) for g in feasible)

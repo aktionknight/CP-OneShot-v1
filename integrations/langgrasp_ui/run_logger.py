@@ -84,7 +84,8 @@ def parse_drift(stdout):
     shift = re.search(r'"max_shift_px":\s*([-\d.eE]+)', text)
     rot = re.search(r'"rotation_deg":\s*([-\d.eE]+)', text)
     moved = "CAMERA MOVED" in text or "camera moved" in stdout
-    return {"checked": True, "camera_moved": moved,
+    return {"checked": moved or any(line.startswith("OK:") for line in lines),
+            "camera_moved": moved,
             "max_shift_px": float(shift.group(1)) if shift else None,
             "rotation_deg": float(rot.group(1)) if rot else None,
             "verdict": next((l for l in lines if not l.strip().startswith(("{", "}", '"', "[", "]"))),

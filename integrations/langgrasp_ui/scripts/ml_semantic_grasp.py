@@ -5,11 +5,11 @@
             --instruction "<typed in the UI>"
 
 Runs ml_pipeline.ui_bridge from the ML repo in its own venv on E: (Gemini
-parse -> Grounding DINO -> SAM 2 -> side-grasp sampler -> CLIP part scoring).
+parse -> Grounding DINO -> SAM 2 -> steep grasp sampler -> CLIP part scoring).
 The bridge writes grasp (open) -> close -> lift waypoints with object_width_m
-and object.top_z_base. position_base is the object-axis centre at fingertip
-height; this server adds the fixed-jaw offset, hovers above the object and
-descends straight down. Nothing moves until you press Execute.
+and object.top_z_base. Part requests carry the selected contact midpoint, approach and jaw axis.
+Whole-object requests use the depth-derived centre. The server checks each
+pose and applies the fixed-jaw offset. Nothing moves until you press Execute.
 
 Loading the models from E: takes ~3 min, longer than the server's 180 s
 script limit, so start the resident worker once per session first:
@@ -40,14 +40,13 @@ ML_ROOT = "/mnt/e/wsl_ml"
 ML_PYTHON = os.environ.get("ML_PYTHON", f"{ML_ROOT}/venvs/langgrasp/bin/python")
 ML_TIMEOUT_S = 170          # the server kills scripts at 180 s
 WORKER = "http://127.0.0.1:8765/"
-DRIFT_GUARD = os.path.expanduser("~/lg_inv/camera_drift_guard.py")
+DRIFT_GUARD = os.path.join(os.path.dirname(__file__), "camera_drift_guard.py")
 
 
 def check_camera(rgb_path):
     """Refuse to write targets if the camera moved since the hand-eye calibration."""
     if not os.path.exists(DRIFT_GUARD):
-        print(f"WARNING: no camera drift guard at {DRIFT_GUARD}; camera position not checked")
-        return
+        sys.exit(f"camera drift guard missing: {DRIFT_GUARD}")
     r = subprocess.run([sys.executable, DRIFT_GUARD, "check", rgb_path],
                        capture_output=True, text=True, timeout=60)
     for line in (r.stdout + r.stderr).splitlines():
@@ -56,7 +55,7 @@ def check_camera(rgb_path):
     if r.returncode == 1:
         sys.exit("camera moved since the hand-eye calibration; re-calibrate before picking")
     if r.returncode != 0:
-        print("WARNING: camera drift guard could not tell whether the camera moved")
+        sys.exit("camera drift guard could not verify the calibration")
 
 
 def ask_worker(request):

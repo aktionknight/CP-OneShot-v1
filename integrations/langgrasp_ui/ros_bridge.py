@@ -68,6 +68,9 @@ class DummyBridge:
         img[max(0, cy-28):cy+28, max(0, cx-28):cx+28] = (60, 60, 230)
         return img
 
+    def capture_rgbd(self):
+        return self.frame(), self.depth()
+
     def depth(self):
         return np.full((480, 640), 0.40, np.float32)
 
@@ -118,20 +121,31 @@ class RosBridge:
         def on_rgb(m):
             with self._lock:
                 self._s["rgb"] = m
+                self._s["rgb_received"] = time.monotonic()
             now = time.time()
             self._fps_t.append(now)
             self._fps_t[:] = [t for t in self._fps_t if now - t < 2.0]
             self._fps = len(self._fps_t) / 2.0
 
+        def on_depth(m):
+            with self._lock:
+                self._s["depth"] = m
+                self._s["depth_received"] = time.monotonic()
+
+        def on_joints(m):
+            with self._lock:
+                self._s["js"] = m
+                self._s["js_received"] = time.monotonic()
+
         self.node.create_subscription(Image, COLOR_TOPIC, on_rgb, qos_profile_sensor_data)
         self.node.create_subscription(Image, DEPTH_TOPIC,
-                                      lambda m: self._s.__setitem__("depth", m),
+                                      on_depth,
                                       qos_profile_sensor_data)
         self.node.create_subscription(CameraInfo, INFO_TOPIC,
                                       lambda m: self._s.__setitem__("info", m),
                                       qos_profile_sensor_data)
         self.node.create_subscription(JointState, "/joint_states",
-                                      lambda m: self._s.__setitem__("js", m), 10)
+                                      on_joints, 10)
         self.arm_pub = self.node.create_publisher(JointTrajectory, ARM_TOPIC, 10)
 
         self._stop = False
@@ -159,6 +173,21 @@ class RosBridge:
             m = self._s.get("rgb")
         return _bgr(m) if m is not None else None
 
+    def capture_rgbd(self):
+        with self._lock:
+            rgb = self._s.get("rgb")
+            depth = self._s.get("depth")
+            now = time.monotonic()
+            if (rgb is None or depth is None
+                    or now - min(self._s["rgb_received"], self._s["depth_received"]) > 1.0):
+                raise RuntimeError("no recent RGB-D frames")
+            colour_stamp, depth_stamp = rgb.header.stamp, depth.header.stamp
+            skew = ((colour_stamp.sec - depth_stamp.sec)
+                    + (colour_stamp.nanosec - depth_stamp.nanosec) * 1e-9)
+            if abs(skew) > 0.05:
+                raise RuntimeError("RGB and aligned depth timestamps differ by more than 50 ms")
+        return _bgr(rgb), _depth_m(depth)
+
     def depth(self):
         m = self._s.get("depth")
         return _depth_m(m) if m is not None else None
@@ -171,9 +200,10 @@ class RosBridge:
                 np.array(m.d, float) if len(m.d) else np.zeros(5))
 
     def joints(self):
-        m = self._s.get("js")
-        if m is None:
-            return None
+        with self._lock:
+            m = self._s.get("js")
+            if m is None or time.monotonic() - self._s["js_received"] > 1.0:
+                return None
         d = dict(zip(m.name, m.position))
         if not all(j in d for j in JOINT_NAMES):
             return None

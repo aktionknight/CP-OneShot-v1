@@ -220,6 +220,8 @@ def build_targets(decision: dict, obj: dict | None, instruction: str,
 
     Raises ``ValueError`` with a plain reason when no safe target exists.
     """
+    task = (extra or {}).get("task") or {}
+    part_constrained = bool(task.get("target_part") or task.get("avoid_part"))
     best = decision.get("best")
     # Mannat (04 Dec): no detection, no run. Without a detected and measured
     # object nothing is written, so the UI has nothing to plan or execute.
@@ -233,7 +235,6 @@ def build_targets(decision: dict, obj: dict | None, instruction: str,
         # The ML side-grasp filter models a horizontal approach. The server picks
         # from above, so a target the filter rejected can still be picked: use the
         # segmented object's own geometry, without a semantic grasp score.
-        task = (extra or {}).get("task") or {}
         if not (settings.allow_geometry_only and decision.get("reason") == NO_FEASIBLE_REASON
                 and not task.get("target_part") and not task.get("avoid_part")
                 and obj.get("points_xy") is not None and len(obj["points_xy"]) >= 30):
@@ -249,30 +250,25 @@ def build_targets(decision: dict, obj: dict | None, instruction: str,
     width = float(best["width_m"])
     jaw = (np.asarray(best["jaw_axis_base"], dtype=float) if "jaw_axis_base" in best
            else jaw_axis(best["approach_base"], float(best["roll_rad"])))
-    jaw[2] = 0.0
-    if np.linalg.norm(jaw) < 0.5:          # vertical jaws cannot close from above
-        jaw = jaw_axis(best["approach_base"], 0.0)
-        jaw[2] = 0.0
-        notes.append("ML jaw axis was near vertical; jaws set square to the arm")
-    jaw /= np.linalg.norm(jaw)
-
-    # Width, jaw direction and centre come from depth when the object was measured.
-    # The ML sampler's width is the distance between two observed contacts along
-    # its own (lateral) jaw, which across a rotated cube is its diagonal.
-    table_z = float(obj.get("table_z_base", settings.table_z_default))
+    approach = np.asarray(best["approach_base"], dtype=float) if part_constrained else DOWN
     centre_source = "ml grasp"
-    geo = jaw_from_depth(obj)
-    if geo is not None:
-        jaw, width, centre_source = geo["jaw"], geo["width"], geo["from"]
-        pos[:2] = geo["centre_xy"]
-        notes.append(f"{geo['shape']} object: jaws close "
-                     + ("across its short side" if geo["shape"] == "elongated"
-                        else "sideways (perpendicular to the base->object direction)"))
-
+    table_z = float(obj.get("table_z_base", settings.table_z_default))
     top_z = obj.get("z_top")
-    # Mannat (03 Dec): fingertips as close to the table as possible without
-    # touching it before closing, for every object.
-    pos[2] = table_z + settings.tip_above_table_m
+    if not part_constrained:
+        jaw[2] = 0.0
+        if np.linalg.norm(jaw) < 0.5:
+            jaw = jaw_axis(best["approach_base"], 0.0)
+            jaw[2] = 0.0
+            notes.append("ML jaw axis was near vertical; jaws set square to the arm")
+        geo = jaw_from_depth(obj)
+        if geo is not None:
+            jaw, width, centre_source = geo["jaw"], geo["width"], geo["from"]
+            pos[:2] = geo["centre_xy"]
+            notes.append(f"{geo['shape']} object: jaws close "
+                         + ("across its short side" if geo["shape"] == "elongated"
+                            else "sideways (perpendicular to the base->object direction)"))
+        pos[2] = table_z + settings.tip_above_table_m
+    jaw /= np.linalg.norm(jaw)
 
     reach = float(np.linalg.norm(pos[:2]))
     if not REACH_MIN_M <= reach <= REACH_MAX_M:
@@ -286,7 +282,7 @@ def build_targets(decision: dict, obj: dict | None, instruction: str,
 
     def waypoint(name, p, w):
         return {"name": name, "position_base": [float(v) for v in p],
-                "approach_base": DOWN.tolist(), "jaw_axis_base": [float(v) for v in jaw],
+                "approach_base": approach.tolist(), "jaw_axis_base": [float(v) for v in jaw],
                 "gripper_width_m": float(w)}
 
     return {
@@ -296,7 +292,8 @@ def build_targets(decision: dict, obj: dict | None, instruction: str,
         "object_width_m": width,
         # Optional, for retries (server may ignore): other jaw directions about the
         # same centre and height, each with its own measured opening and squeeze.
-        "grasp_alternatives": jaw_alternatives(obj, jaw, settings),
+        "part_constrained": part_constrained,
+        "grasp_alternatives": [] if part_constrained else jaw_alternatives(obj, jaw, settings),
         "object": {"centre_base": [float(v) for v in pos], "width_m": width,
                    "top_z_base": None if top_z is None else float(top_z),
                    "centre_from": centre_source,
@@ -349,10 +346,17 @@ class _NoParser:
 
 def _default_pipeline():
     from ml_pipeline.robot_pipeline import RobotPipeline
+    from ml_pipeline.grasp.side_sampler import sample_side_grasps
+
+    def sample(points):
+        return [grasp for tilt in (89.9, 80, 70, 60, 50, 45)
+                for grasp in sample_side_grasps(points, elevation_deg=tilt)]
+
+    options = {"sampler": sample, "platform_limits": {"max_elevation_deg": 90.0}}
     try:
-        return RobotPipeline()
+        return RobotPipeline(**options)
     except Exception:                 # no Gemini key: --target still works
-        return RobotPipeline(parser=_NoParser())
+        return RobotPipeline(parser=_NoParser(), **options)
 
 
 def infer(scene_dir, instruction, target=None, part=None, avoid=None, threshold=None,

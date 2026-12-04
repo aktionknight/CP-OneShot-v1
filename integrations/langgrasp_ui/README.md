@@ -152,7 +152,7 @@ The calibration is valid only for the camera's current physical position.
 | `ros_bridge.py` | ROS 2 connection, with offline fallback |
 | `static/index.html` | the UI |
 | `scripts/` | your ML scripts |
-| `work/` | captured scenes and `targets.json` |
+| `work/` | manual previews in `scene/` and isolated capture artifacts in `runs/<run-id>/` |
 
 Nothing about the arm's geometry is hard-coded — `ik.py` parses the URDF at
 startup, so if the model changes the solver follows.
@@ -168,3 +168,18 @@ startup, so if the model changes the solver follows.
   a path between two reachable points can still hit something.
 - **Scripts run with a 180 s timeout** and are not sandboxed. They execute
   as you, with your filesystem access.
+
+### Semantic grasp runs
+
+Capture & Run checks fresh aligned RGB-D and runs the bundled camera drift guard
+before ML inference. Save the reference image after hand-eye calibration with
+`python3 scripts/camera_drift_guard.py ref <calibration-image>`. A missing
+reference or inconclusive comparison stops the semantic run.
+
+For a named required or forbidden part, Solve IK checks the selected approach,
+jaw axis and contact midpoint with the arm's fixed-jaw compensation. The arm
+closes only after feedback confirms that pose. Whole-object requests still use
+depth geometry and keep the existing compatible approach options. The interface
+consumes each plan on Execute. Solve again for another execution, or Capture &
+Run again if the scene changed. A completed motion reports waypoint completion.
+Use the outcome controls to record whether the object lifted and stayed held.

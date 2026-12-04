@@ -19,8 +19,9 @@ import sys
 import threading
 import time
 import traceback
+from uuid import uuid4
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import numpy as np
 
@@ -44,7 +45,9 @@ TARGETS = os.path.join(WORK, "targets.json")
 ML_WORKER = "http://127.0.0.1:8765/"   # ml_pipeline.ui_bridge --serve
 
 BOOT_ID = f"{time.time():.3f}"                 # changes on every restart; the page reloads
+OPERATION = threading.Lock()
 STATE = {
+    "run_id": None, "plan_id": None,
     "bridge": None, "chain": None, "urdf": None, "T_base_cam": None,
     "targets": None, "solved": None, "log": [], "busy": False,
     "tool_axis": [0.0, -1.0, 0.0], "plan": None, "plan_q0": None,
@@ -133,21 +136,25 @@ def load_joint_offsets():
 
 
 # ------------------------------------------------------------------ capture
-def capture_scene() -> dict:
+def capture_scene(scene=SCENE) -> dict:
     b = STATE["bridge"]
-    rgb = b.frame()
-    if rgb is None:
-        raise RuntimeError("no camera frame - is the RealSense launch running?")
-    depth = b.depth()
+    rgb, depth = b.capture_rgbd()
+    os.makedirs(scene, exist_ok=True)
+    for name in ("rgb.png", "rgb.npy", "depth.npy", "meta.json"):
+        fp = os.path.join(scene, name)
+        if os.path.isfile(fp):
+            os.unlink(fp)
+    if depth is None or depth.shape != rgb.shape[:2]:
+        raise RuntimeError("no aligned depth for the captured RGB frame")
     K, dist = b.intrinsics()
-    os.makedirs(SCENE, exist_ok=True)
     try:
         import cv2
-        cv2.imwrite(os.path.join(SCENE, "rgb.png"), rgb)
+        if not cv2.imwrite(os.path.join(scene, "rgb.png"), rgb):
+            raise RuntimeError("could not write the captured RGB frame")
     except ImportError:
-        np.save(os.path.join(SCENE, "rgb.npy"), rgb)
+        np.save(os.path.join(scene, "rgb.npy"), rgb)
     if depth is not None:
-        np.save(os.path.join(SCENE, "depth.npy"), depth.astype(np.float32))
+        np.save(os.path.join(scene, "depth.npy"), depth.astype(np.float32))
     meta = {
         "stamp": time.time(),
         "K": K.tolist() if K is not None else None,
@@ -159,14 +166,15 @@ def capture_scene() -> dict:
         "depth_valid_frac": (float(np.mean(np.isfinite(depth)))
                              if depth is not None else 0.0),
     }
-    json.dump(meta, open(os.path.join(SCENE, "meta.json"), "w"), indent=1)
+    json.dump(meta, open(os.path.join(scene, "meta.json"), "w"), indent=1)
     log(f"captured {rgb.shape[1]}x{rgb.shape[0]}, "
         f"depth valid {meta['depth_valid_frac']*100:.0f}%")
     return meta
 
 
 # ----------------------------------------------------------- script running
-def run_script(path: str, timeout: int = 180, instruction: str = None) -> dict:
+def run_script(path: str, timeout: int = 180, instruction: str = None,
+               *, scene=SCENE, targets_path=TARGETS) -> dict:
     if not os.path.isabs(path):
         path = os.path.join(SCRIPTS, path)
     if not os.path.exists(path):
@@ -174,9 +182,9 @@ def run_script(path: str, timeout: int = 180, instruction: str = None) -> dict:
     # 4 Dec: a failed run left the previous plan executable -- clear it first
     STATE["targets"] = None; STATE["solved"] = None
     STATE["plan"] = None; STATE["plan_q0"] = None
-    if os.path.exists(TARGETS):
-        os.remove(TARGETS)
-    cmd = [sys.executable, "-I", path, "--scene", SCENE, "--out", TARGETS]
+    if os.path.exists(targets_path):
+        os.remove(targets_path)
+    cmd = [sys.executable, "-I", path, "--scene", scene, "--out", targets_path]
     instruction = (instruction or "").strip()
     if instruction and os.path.basename(path).startswith("ml_"):   # only ML scripts take it
         cmd += ["--instruction", instruction]
@@ -213,12 +221,12 @@ def run_script(path: str, timeout: int = 180, instruction: str = None) -> dict:
         log(f"script FAILED (exit {proc.returncode}) after {dt:.1f}s")
         out["targets"] = None
         return out
-    if not os.path.exists(TARGETS):
+    if not os.path.exists(targets_path):
         log("script exited 0 but wrote no targets.json")
         out["targets"] = None
-        out["error"] = f"no targets file written to {TARGETS}"
+        out["error"] = f"no targets file written to {targets_path}"
         return out
-    targets = json.load(open(TARGETS))
+    targets = json.load(open(targets_path))
     ok, why = validate_targets(targets)
     out["targets"] = targets
     out["valid"] = ok
@@ -244,6 +252,18 @@ def validate_targets(t) -> tuple:
     arr = t.get("targets")
     if not isinstance(arr, list) or not arr:
         return False, "'targets' must be a non-empty list"
+    exact = bool(t.get("part_constrained"))
+    if exact:
+        if [w.get("name") for w in arr if isinstance(w, dict)] != ["grasp", "close", "lift"] or len(arr) != 3:
+            return False, "part targets must contain grasp, close, then lift"
+        contact_width = t.get("object_width_m")
+        widths = [w.get("gripper_width_m") for w in arr]
+        if (not all(isinstance(width, (int, float)) for width in [contact_width, *widths])
+                or not 0 <= widths[1] == widths[2] < contact_width < widths[0] <= 0.145):
+            return False, "part targets require a verified contact width and explicit open and close widths"
+        for key in ("position_base", "approach_base", "jaw_axis_base"):
+            if arr[0].get(key) != arr[1].get(key):
+                return False, "part close must preserve the grasp pose"
     for i, w in enumerate(arr):
         if not isinstance(w, dict):
             return False, f"target {i} is not an object"
@@ -251,7 +271,8 @@ def validate_targets(t) -> tuple:
         if not (isinstance(p, (list, tuple)) and len(p) == 3):
             return False, f"target {i}: position_base must be [x,y,z] in metres"
         try:
-            np.array(p, float)
+            if not np.isfinite(np.array(p, float)).all():
+                return False, f"target {i}: position_base must be finite"
         except Exception:
             return False, f"target {i}: position_base is not numeric"
         a = w.get("approach_base")
@@ -260,6 +281,17 @@ def validate_targets(t) -> tuple:
                 return False, f"target {i}: approach_base must be [x,y,z]"
             if np.linalg.norm(np.array(a, float)) < 1e-6:
                 return False, f"target {i}: approach_base is a zero vector"
+        jaw = w.get("jaw_axis_base")
+        if exact:
+            if a is None or jaw is None:
+                return False, f"target {i}: part grasp requires an approach and jaw axis"
+            jaw = np.asarray(jaw, float)
+            if jaw.shape != (3,) or not np.isfinite(jaw).all() or not np.isclose(np.linalg.norm(jaw), 1):
+                return False, f"target {i}: part grasp requires a finite unit jaw axis"
+            approach = np.asarray(a, float)
+            if (not np.isclose(np.linalg.norm(approach), 1) or abs(jaw @ approach) > 1e-5
+                    or approach[2] > -0.7):
+                return False, f"target {i}: part grasp requires orthogonal unit axes and a steep downward approach"
         g = w.get("gripper_width_m")
         if g is not None and not (0.0 <= float(g) <= 0.145):
             return False, f"target {i}: gripper_width_m {g} outside 0..0.145"
@@ -373,6 +405,16 @@ def _travel_ok(q_a, q_b, width, table):
     return worst
 
 
+def _matches_contact_pose(q, position, approach, jaw, width):
+    if q is None or not np.isfinite(q).all():
+        return False
+    p, rotation = IK.tcp_pose(STATE["chain"], q)
+    centre = p - IK.grasp_offset(rotation, width)
+    return (np.linalg.norm(centre - position) <= 0.003
+            and (rotation @ IK.TOOL_AXIS) @ approach >= np.cos(np.radians(3))
+            and abs((rotation @ IK.JAW_AXIS) @ jaw) >= np.cos(np.radians(3)))
+
+
 def _plan_waypoint(q_cur, w, table, width_prev, ctx):
     """Plan one waypoint from joint state q_cur. Returns a dict.
 
@@ -396,7 +438,9 @@ def _plan_waypoint(q_cur, w, table, width_prev, ctx):
     width = w.get("gripper_width_m")
     width = width_prev if width is None else float(width)
     # first waypoint: open BEFORE moving whatever the gripper reads now
-    closing = (ctx.get("prev") is not None and width is not None
+    exact = ctx.get("part_constrained", False)
+    closing = (w["name"] == "close" if exact else
+               ctx.get("prev") is not None and width is not None
                and width_prev is not None and width < width_prev - 1e-4)
     # opening happens before the moves, closing after them: check with the
     # width the gripper has while moving
@@ -413,7 +457,7 @@ def _plan_waypoint(q_cur, w, table, width_prev, ctx):
     tgt = tgt0 + shift
 
     straight_fail = None
-    full = bool(w.get("_full"))          # retry variant: always hover -> straight down
+    full = bool(w.get("_full")) or (exact and ctx.get("prev") is None)          # retry variant: always hover -> straight down
     same_pt = not full and ctx.get("prev") is not None and np.linalg.norm(tgt0 - ctx["prev"]) < 0.003
     near = not full and np.hypot(*(tgt[:2] - p_cur[:2])) <= 0.015
     if same_pt:
@@ -425,7 +469,7 @@ def _plan_waypoint(q_cur, w, table, width_prev, ctx):
         # already above/below it: one straight line, keeping the current tilt
         if np.linalg.norm(tgt - p_cur) > 0.002:
             steps, err = _line(q_cur, p_cur, tgt, d_cur, jaw, w_chk, table, FLOOR_M)
-            if err and "above the table" in err and tgt[2] < p_cur[2] \
+            if not exact and err and "above the table" in err and tgt[2] < p_cur[2] \
                     and (steps[-1][1][2] if steps else p_cur[2]) - tgt[2] <= STOP_SHORT_MAX_M + 0.002:
                 notes.append("stopped short of the target: table in the way")
                 err = None
@@ -439,6 +483,8 @@ def _plan_waypoint(q_cur, w, table, width_prev, ctx):
         if straight_fail is None:
             q_end = moves[-1]["q"] if moves else np.asarray(q_cur, float)
             tilt = IK.down_deg(d_cur)
+    if exact and ctx["prev"] is not None and (straight_fail or not (same_pt or near)):
+        return {"ok": False, "reason": straight_fail or "cannot lift the verified grasp vertically"}
     if straight_fail is not None or not (same_pt or near):
         if straight_fail:
             notes.append(straight_fail + ": full approach instead")
@@ -452,6 +498,8 @@ def _plan_waypoint(q_cur, w, table, width_prev, ctx):
                 moves += [{"kind": "step", "q": q, "p": p} for q, p in steps]
                 q_r, p_r = steps[-1]
                 notes.append(f"rise {len(steps)} cm")
+            if err and exact:
+                return {"ok": False, "reason": "cannot rise safely: " + err}
             if err:
                 notes.append("rise stopped early (" + err.split(':')[0] + ")")
         # 2. hover + 3. descent: steepest tilt, then highest hover, that works
@@ -460,14 +508,16 @@ def _plan_waypoint(q_cur, w, table, width_prev, ctx):
         min_hover_z = max(tgt0[2] + 0.04, (ctx.get("top_z") or -1) + OBJ_CLEAR_M)
         tried, chosen = [], None
         want_tilt = IK.down_deg(app)
-        for tilt in [t for t in TILTS_DEG if t <= want_tilt + 1e-6] or [want_tilt]:
-            a = _tilt_dir(tilt, tgt0[:2])
+        tilts = [want_tilt] if exact else ([t for t in TILTS_DEG if t <= want_tilt + 1e-6] or [want_tilt])
+        for tilt in tilts:
+            a = app if exact else _tilt_dir(tilt, tgt0[:2])
             need = min_hover_z - tgt0[2]
             for hover_m in [h for h in (w.get("_hover") or HOVER_OPTIONS_M) if h >= need - 1e-6] or                     [round(need + 0.005, 3), round(need + 0.02, 3)]:
                 if tgt0[2] + hover_m < min_hover_z - 1e-6:
                     continue
                 # the jaw offset depends on the roll the IK picks, so solve,
                 # read the jaw direction, shift the target, solve again
+                hover_offset = -a * hover_m / -a[2] if exact else np.array([0, 0, hover_m])
                 shift_t = np.zeros(3)
                 r = None
                 for _ in range(3 if obj_w else 1):
@@ -475,13 +525,14 @@ def _plan_waypoint(q_cur, w, table, width_prev, ctx):
                     # keep the roll branch of the previous pass: the jaw axis
                     # is +/- ambiguous, and a flipped roll flips the shift
                     rr = None if ir is None else (r.q[ir] if r is not None and r.ok else q_r[ir])
-                    r = IK.solve_grasp(chain, t_eff + [0, 0, hover_m], a, jaw, q0=q_r,
+                    r = IK.solve_grasp(chain, t_eff + hover_offset, a, jaw, q0=q_r,
                                        roll_ref=rr)
                     if not r.ok or not obj_w:
                         break
                     _, R_h = IK.tcp_pose(chain, r.q)
                     new = IK.grasp_offset(R_h, obj_w)
-                    new[2] = 0.0                       # shift sideways only
+                    if not exact:
+                        new[2] = 0.0                       # shift sideways only
                     if np.linalg.norm(new - shift_t) < 0.001:
                         break
                     shift_t = new
@@ -489,7 +540,7 @@ def _plan_waypoint(q_cur, w, table, width_prev, ctx):
                     tried.append(f"{tilt}deg/{hover_m*100:.0f}cm: hover {r.reason}")
                     continue
                 t_eff = tgt0 + shift_t
-                hov = t_eff + np.array([0, 0, hover_m])
+                hov = t_eff + hover_offset
                 miss = np.linalg.norm(IK.tcp_pose(chain, r.q)[0] - hov)
                 if miss > 0.004:
                     # 4 Dec: the shift iteration ran out while flipping sides,
@@ -501,7 +552,7 @@ def _plan_waypoint(q_cur, w, table, width_prev, ctx):
                     continue
                 down, err = _line(r.q, hov, t_eff, a, jaw, w_chk, table, FLOOR_M)
                 short_mm = 0.0
-                if err and "above the table" in err and down \
+                if not exact and err and "above the table" in err and down \
                         and down[-1][1][2] - t_eff[2] <= STOP_SHORT_MAX_M + 1e-6:
                     short_mm = (down[-1][1][2] - t_eff[2]) * 1000
                     err = None
@@ -523,18 +574,22 @@ def _plan_waypoint(q_cur, w, table, width_prev, ctx):
         moves.append({"kind": "travel", "q": q_h, "p": hov})
         moves += [{"kind": "step", "q": q, "p": p} for q, p in down]
         notes.append(f"travel (min {c*1000:.0f} mm above table)")
-        notes.append(f"hover {hover_m*100:.0f} cm up, {len(down)} cm straight down at {tilt} deg tilt")
+        descent = "along the verified approach" if exact else "vertically"
+        notes.append(f"hover {hover_m*100:.0f} cm up, {len(down)} steps {descent} at {tilt:g} deg tilt")
         if obj_w:
             notes.append(f"fingertips {np.linalg.norm(shift)*1000:.0f} mm off the object centre "
                          f"(fixed jaw, object {obj_w*1000:.0f} mm wide)")
         if short_mm > 0:
             notes.append(f"STOPS {short_mm:.0f} mm above the target (table in the way at this tilt)")
         q_end = down[-1][0] if down else q_h
+    if exact and not _matches_contact_pose(q_end, tgt0, app, jaw, ctx["obj_w"]):
+        return {"ok": False, "reason": "IK cannot preserve the verified part grasp pose"}
     ctx["prev"] = tgt0
     p_end, _ = IK.tcp_pose(chain, q_end)
     clear = min([_clearance(m["q"], w_chk, table) for m in moves] or
                 [_clearance(q_end, w_chk, table)])
     return {"ok": True, "moves": moves, "q_end": q_end, "tilt": tilt,
+            "requested_tcp": tgt0 + shift,
             "width": width, "close_after": closing,
             "err_mm": float(np.linalg.norm(p_end - (tgt0 + shift)) * 1000),
             "min_clear_mm": clear * 1000,
@@ -572,7 +627,7 @@ def solve_targets() -> dict:
             log(f"  WARNING: no object_width_m in targets -- assuming {obj_w*1000:.0f} mm "
                 f"(smallest gripper width + 15 mm) for the fixed-jaw offset")
     top_z = T.get("object_top_z_base", obj.get("top_z_base"))
-    ctx = {"anchor": None, "shift": np.zeros(3), "prev": None,
+    ctx = {"part_constrained": bool(T.get("part_constrained")), "anchor": None, "shift": np.zeros(3), "prev": None,
            "obj_w": None if obj_w is None else float(obj_w),
            "top_z": None if top_z is None else float(top_z)}
     for i, w in enumerate(STATE["targets"]["targets"]):
@@ -588,14 +643,19 @@ def solve_targets() -> dict:
                "approach_base": w.get("approach_base"),
                "gripper_width_m": w.get("gripper_width_m"),
                "reachable": bool(r["ok"]), "reason": r["reason"],
+               "planned_position_base": None,
                "q": None, "q_deg": None, "pos_err_mm": None, "dir_err_deg": None}
         if r["ok"]:
             q = r["q_end"]
             width = r["width"]
-            rec.update({"q": [round(float(v), 5) for v in q],
+            planned_p, rotation = IK.tcp_pose(STATE["chain"], q)
+            requested = np.asarray(w.get("approach_base") or [0, 0, -1], float)
+            cosine = (rotation @ IK.TOOL_AXIS) @ (requested / np.linalg.norm(requested))
+            rec.update({"planned_position_base": planned_p.tolist(),
+                        "q": [round(float(v), 5) for v in q],
                         "q_deg": [round(float(np.degrees(v)), 1) for v in q],
                         "pos_err_mm": round(r["err_mm"], 2),
-                        "dir_err_deg": round(abs(90 - r["tilt"]), 1),
+                        "dir_err_deg": round(float(np.degrees(np.arccos(np.clip(cosine, -1, 1)))), 1),
                         "steps": len(r["moves"]), "tilt_deg": r["tilt"],
                         "min_clear_mm": round(r["min_clear_mm"], 1)})
             plans.append({"name": name, **r})
@@ -877,6 +937,7 @@ def execute() -> dict:
     STATE["attempt_log"] = []
     bias = np.zeros(len(mj))          # sag correction carried from the last settle
     T = STATE.get("targets") or {}
+    exact = bool(T.get("part_constrained"))
     alts = [a for a in (T.get("grasp_alternatives") or []) if isinstance(a, dict)]
     opening = next((p["width"] for p in STATE["plan"] if p.get("width") is not None), None)
     var, run_ctx, width_now = None, None, None
@@ -906,10 +967,15 @@ def execute() -> dict:
                     if g is None or abs(g - rad) > 0.05:
                         b.gripper(rad)
                         log(f"  {name}: gripper -> {wp['width']*1000:.0f} mm ({rad:+.3f} rad)")
+            moves = wp["moves"]
+            final = b.joints()
+            if final is None:
+                status, ok, err = "no joint feedback", False, None
+                attempts.append({"attempt": attempt, "status": status, "ok": False})
+                break
+            final = np.asarray(final, float)
             if not wp.get("close_after"):
                 _set_gripper()              # open BEFORE moving (jaws clear on the way down)
-            moves = wp["moves"]
-            final = np.asarray(b.joints(), float)
             cmd = final.copy()
             status, blocked = "reached", False
             stuck_n = 0
@@ -993,11 +1059,27 @@ def execute() -> dict:
                 elif err is None or err > REACH_TOL_MM:
                     status = "not reached"
             accepted = None
-            if status in ("blocked", "not reached", "stopped on contact"):
+            grasp = name == "grasp"
+            if not exact and grasp and status in ("blocked", "not reached", "stopped on contact"):
                 accepted = _close_enough(final, tgt)
                 if accepted:
                     log(f"  {name}: {status} but {accepted} -- good enough to close")
                     status = "reached"
+            if status == "reached" and wp.get("close_after"):
+                final = b.joints()
+                err = _tip_err_mm(final, tgt)
+                if exact:
+                    w = wp["w"]
+                    if not _matches_contact_pose(final, np.asarray(w["position_base"]),
+                                                 np.asarray(w["approach_base"]), np.asarray(w["jaw_axis_base"]),
+                                                 T["object_width_m"]):
+                        status = "verified part pose not reached"
+                else:
+                    requested = wp["requested_tcp"]
+                    close_err = _tip_err_mm(final, requested)
+                    if close_err is None or (close_err > REACH_TOL_MM
+                                             and not _close_enough(final, requested)):
+                        status = "close pose not reached"
             ok = status == "reached"
             if ok and wp.get("close_after"):
                 _set_gripper()              # close only AFTER the arm is in place
@@ -1015,7 +1097,7 @@ def execute() -> dict:
             descends = any(m["kind"] == "travel" for m in wp["moves"]) or (
                 wp["moves"] and np.asarray(wp["moves"][-1]["p"])[2] <
                 IK.tcp_pose(chain, np.asarray(wp["moves"][0]["q"], float))[0][2] - 0.005)
-            if ok or final is None or status == "no joint feedback"                     or attempt == MAX_ATTEMPTS or not descends:
+            if ok or exact or final is None or status == "no joint feedback"                     or attempt == MAX_ATTEMPTS or not descends:
                 break
             # back off straight up to the hover height (or 3 cm), then retry the
             # same approach: hover -> straight down (Mannat 4 Dec: don't give up
@@ -1224,12 +1306,15 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/api/ml_result":
                 # what the ML pipeline did with the last instruction (written by
                 # scripts/ml_semantic_grasp.py next to targets.json)
-                fp = os.path.join(WORK, "ml_result.json")
-                if not os.path.exists(fp):
+                artifact_dir = STATE.get("artifact_dir")
+                requested_id = parse_qs(urlparse(self.path).query).get("run_id", [None])[0]
+                if not artifact_dir or os.path.basename(artifact_dir) != requested_id:
+                    return self._json({"error": "this capture is no longer current"}, 409)
+                fp = os.path.join(artifact_dir, "ml_result.json") if artifact_dir else None
+                if not fp or not os.path.exists(fp):
                     return self._json({"error": "no ML result yet"}, 404)
                 return self._json({"ml": json.load(open(fp)),
-                                   "targets": json.load(open(TARGETS))
-                                   if os.path.exists(TARGETS) else None})
+                                   "targets": STATE["targets"]})
             if p == "/api/log":
                 return self._json({"lines": STATE["log"][-200:]})
             if p == "/api/scripts":
@@ -1239,7 +1324,7 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/api/script":
                 name = urlparse(self.path).query.split("name=")[-1]
                 fp = os.path.join(SCRIPTS, os.path.basename(name))
-                if not os.path.exists(fp):
+                if not fp or not os.path.exists(fp):
                     return self._json({"error": "not found"}, 404)
                 return self._json({"name": os.path.basename(name),
                                    "text": open(fp).read()})
@@ -1252,24 +1337,44 @@ class Handler(BaseHTTPRequestHandler):
         p = urlparse(self.path).path
         n = int(self.headers.get("Content-Length", 0))
         body = json.loads(self.rfile.read(n) or b"{}") if n else {}
-        if STATE["busy"] and p in ("/api/run", "/api/execute", "/api/jog",
-                                   "/api/home"):
+        stateful = p in {"/api/capture", "/api/run", "/api/solve", "/api/execute",
+                         "/api/jog", "/api/home", "/api/set_rest", "/api/save_script", "/api/mark"}
+        if stateful and not OPERATION.acquire(blocking=False):
             return self._json({"error": "another operation is running"}, 409)
         try:
-            STATE["busy"] = p in ("/api/run", "/api/execute", "/api/home")
+            if stateful:
+                STATE["busy"] = True
+            if p in ("/api/capture", "/api/run"):
+                STATE.update(run_id=None, artifact_dir=None, plan_id=None, targets=None, solved=None,
+                             plan=None, plan_q0=None)
+            if p in ("/api/solve", "/api/execute", "/api/mark"):
+                if STATE["run_id"] is None or body.get("run_id") != STATE["run_id"]:
+                    return self._json({"error": "capture and run again: this run is no longer current"}, 409)
+            if p in ("/api/jog", "/api/home"):
+                STATE.update(plan_id=None, plan=None, solved=None, plan_q0=None)
             if p == "/api/capture":
                 return self._json(capture_scene())
             if p == "/api/run":
-                capture_scene()
+                run_id = uuid4().hex
+                artifact_dir = os.path.join(WORK, "runs", run_id)
+                scene = os.path.join(artifact_dir, "scene")
+                targets_path = os.path.join(artifact_dir, "targets.json")
+                ml_path = os.path.join(artifact_dir, "ml_result.json")
+                capture_scene(scene)
                 _runlog("start", os.path.basename(body.get("script", "")),
-                        body.get("instruction"), SCENE)
+                        body.get("instruction"), scene)
                 try:
-                    r = run_script(body.get("script", ""), instruction=body.get("instruction"))
+                    r = run_script(body.get("script", ""), instruction=body.get("instruction"),
+                                   scene=scene, targets_path=targets_path)
                 except Exception as e:
-                    _runlog("script_done", {"error": f"{type(e).__name__}: {e}"}, TARGETS, None)
+                    _runlog("script_done", {"error": f"{type(e).__name__}: {e}"}, targets_path, None)
                     raise
-                _runlog("script_done", r, TARGETS, os.path.join(WORK, "ml_result.json"))
-                r["run_id"] = RUNLOG.current_run_id() if RUNLOG else None
+                _runlog("script_done", r, targets_path, ml_path)
+                STATE["artifact_dir"] = artifact_dir
+                r["artifact_id"] = run_id
+                STATE["run_id"] = run_id if r.get("valid") else None
+                r["run_id"] = STATE["run_id"]
+                r["log_id"] = RUNLOG.current_run_id() if RUNLOG else None
                 return self._json(r)
             if p == "/api/transcribe":
                 # browser recording -> the ML repo's Gemini transcription (ML worker)
@@ -1283,14 +1388,20 @@ class Handler(BaseHTTPRequestHandler):
                     log(line)
                 return self._json(r, 200 if r.get("ok") else 502)
             if p == "/api/solve":
+                STATE.update(plan_id=None, plan=None, solved=None, plan_q0=None)
                 try:
                     r = solve_targets()
                 except Exception as e:
                     _runlog("plan_done", None, f"{type(e).__name__}: {e}")
                     raise
                 _runlog("plan_done", r)
+                STATE["plan_id"] = uuid4().hex if r["all_reachable"] else None
+                r["plan_id"] = STATE["plan_id"]
                 return self._json(r)
             if p == "/api/execute":
+                if STATE["plan_id"] is None or body.get("plan_id") != STATE["plan_id"]:
+                    return self._json({"error": "solve again: this plan is no longer current"}, 409)
+                STATE["plan_id"] = None
                 try:
                     r = execute()
                 except Exception as e:
@@ -1351,7 +1462,9 @@ class Handler(BaseHTTPRequestHandler):
             log(f"ERROR {type(e).__name__}: {e}")
             return self._json({"error": f"{type(e).__name__}: {e}"}, 400)
         finally:
-            STATE["busy"] = False
+            if stateful:
+                STATE["busy"] = False
+                OPERATION.release()
 
     def _stream(self):
         try:

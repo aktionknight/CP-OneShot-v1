@@ -167,7 +167,11 @@
 <script>
 const $ = id => document.getElementById(id);
 let loadedText = null;
-let solved = false;
+let runId = null, planId = null, artifactId = null;
+function clearPlan(){
+  planId = null;
+  $('btn-exec').disabled = true;
+}
 let bootId = null, executing = false;
 
 async function api(path, body){
@@ -221,12 +225,16 @@ async function saveScript(){
   $('scriptout').textContent = 'saved';
 }
 async function capture(){
+  runId = null; artifactId = null; clearPlan();
   try{ const m = await api('/api/capture', {});
     $('capinfo').textContent = `${m.rgb_shape[1]}×${m.rgb_shape[0]}, depth valid `
       + `${(m.depth_valid_frac*100).toFixed(0)}%`;
   }catch(e){ $('capinfo').textContent = e.message; }
 }
 async function runScript(){
+  runId = null; artifactId = null; clearPlan();
+  $('wps').replaceChildren();
+  $('flow').textContent = '';
   $('btn-run').disabled = true;
   $('scriptout').textContent = 'running…';
   try{
@@ -241,9 +249,10 @@ async function runScript(){
     if(r.targets) t += '\n--- targets.json ---\n' + JSON.stringify(r.targets, null, 1);
     if(r.validation) t += '\n\nvalidation: ' + r.validation;
     $('scriptout').textContent = t;
-    if(r.run_id) $('runid').textContent = 'run ' + r.run_id;
-    if($('scriptsel').value.startsWith('ml_')) showFlow($('instr').value);
-    solved = false; $('btn-exec').disabled = true;
+    runId = r.run_id;
+    artifactId = r.artifact_id;
+    $('runid').textContent = r.log_id ? 'run ' + r.log_id : '';
+    if($('scriptsel').value.startsWith('ml_')) showFlow($('instr').value, artifactId);
     // no detection or no safe grasp: nothing to plan or execute this run
     const why = ((r.stdout||'').match(/no targets: (.*)/) || [])[1];
     const b = $('mlbanner');
@@ -253,14 +262,16 @@ async function runScript(){
       b.style.display = 'block';
       $('wps').innerHTML = '';
     } else b.style.display = 'none';
-    if(r.valid) solve();
+    if(r.valid) await solve();
   }catch(e){ $('scriptout').textContent = 'ERROR: ' + e.message; }
   finally{ $('btn-run').disabled = false; }
 }
 async function solve(){
+  clearPlan();
+  if(!runId){ $('solvenote').textContent = 'Capture & Run first.'; return; }
   $('btn-solve').disabled = true;
   try{
-    const r = await api('/api/solve', {});
+    const r = await api('/api/solve', {run_id:runId});
     $('wps').innerHTML = r.waypoints.map(w => `<tr>
       <td>${w.index}</td><td>${w.name}</td>
       <td class="mono">${w.position_base.map(v=>v.toFixed(3)).join(', ')}</td>
@@ -269,11 +280,19 @@ async function solve(){
       <td class="${w.reachable?'yes':'no'}">${w.reachable?'yes':'NO'}</td>
       <td class="mono">${w.q_deg ? w.q_deg.join(', ') : '—'}</td>
       <td class="mono">${w.pos_err_mm} mm / ${w.dir_err_deg}°</td></tr>`).join('');
-    solved = r.all_reachable;
-    $('btn-exec').disabled = !solved;
+    for(const [i, w] of r.waypoints.entries()){
+      const cell = $('wps').rows[i].cells[7];
+      cell.append(document.createElement('br'), document.createTextNode(w.reason));
+      if(w.planned_position_base){
+        cell.append(document.createElement('br'), document.createTextNode(
+          'Planned fingertip [' + w.planned_position_base.map(v=>v.toFixed(3)).join(', ') + ']'));
+      }
+    }
+    planId = r.plan_id;
+    $('btn-exec').disabled = !planId;
     $('solvenote').textContent = r.waypoints.filter(w=>w.reachable).length
       + ' of ' + r.waypoints.length + ' reachable';
-    $('execbanner').innerHTML = solved ? '' :
+    $('execbanner').innerHTML = planId ? '' :
       '<div class="banner bad">Some waypoints are unreachable. Execution is '
       + 'blocked — the arm will not move to a partial plan.</div>';
   }catch(e){ $('solvenote').textContent = e.message; }
@@ -284,21 +303,23 @@ async function execute(){
   try{ return await _execute(); } finally{ executing = false; }
 }
 async function _execute(){
-  if(!confirm('Move the arm through these waypoints?')) return;
+  if(!planId || !confirm('Move the arm through these waypoints?')) return;
   $('btn-exec').disabled = true;
   $('execbanner').innerHTML = '<div class="banner warn">Executing — keep clear.</div>';
   try{
-    const r = await api('/api/execute', {});
+    const request = {run_id:runId, plan_id:planId};
+    clearPlan();
+    const r = await api('/api/execute', request);
     $('execbanner').innerHTML = r.complete
-      ? '<div class="banner ok">Completed all waypoints.</div>'
+      ? '<div class="banner ok">Completed motion. Mark whether the object lifted and stayed held.</div>'
       : '<div class="banner bad">Stopped early — see the log.</div>';
   }catch(e){
-    $('execbanner').innerHTML = '<div class="banner bad">'+e.message+'</div>';
-  }finally{ $('btn-exec').disabled = !solved; }
+    $('execbanner').textContent = e.message;
+  }
 }
 async function setTool(){
   const v = $('tool').value.split(',').map(Number);
-  try{ await api('/api/tool_axis', {axis:v}); solved=false;
+  try{ await api('/api/tool_axis', {axis:v}); clearPlan();
        $('btn-exec').disabled=true; solve(); }catch(e){ alert(e.message); }
 }
 // ------------------------------------------------------------------ jog
@@ -343,6 +364,7 @@ function renderJog(s){
 async function jog(joint, d){
   if(jogBusy) return;                      // never queue clicks behind a slow call
   jogBusy = true;
+  clearPlan();
   try{
     const r = await api('/api/jog', {joint, delta_deg:d});
     $('jogmsg').textContent = `${joint} → ${r.target_deg}°` + (r.clamped ? '  (at limit)' : '');
@@ -365,6 +387,7 @@ async function setRest(){
 }
 async function home(){
   if(!confirm('Move the arm to the saved rest pose?')) return;
+  clearPlan();
   try{ await api('/api/home', {}); }catch(e){ alert(e.message); }
 }
 listScripts(); poll(); setInterval(poll, 1200);
@@ -413,9 +436,10 @@ async function toWav(blob){            // any recording -> 16 kHz mono 16-bit WA
   return btoa(bin);
 }
 // ---- prompt flow: raw text -> Gemini parse -> detection -> decision -> waypoints
-async function showFlow(sent){
+async function showFlow(sent, id){
   try{
-    const r = await api('/api/ml_result');
+    const r = await api('/api/ml_result?run_id='+encodeURIComponent(id));
+    if(id !== artifactId) return;
     const m = r.ml, t = r.targets, k = m.task || {}, d = m.detection;
     if(m.instruction !== sent) throw new Error('the pipeline did not finish this instruction (see Script output)');
     let s = '1. you typed/said : ' + JSON.stringify(sent) + '\n';
@@ -432,13 +456,13 @@ async function showFlow(sent){
     } else s += '5. waypoints      : none written\n';
     s += '\nNext: Solve IK plans only. The arm moves only when you press Execute.';
     $('flow').textContent = s;
-  }catch(e){ $('flow').textContent = 'no pipeline result: ' + e.message; }
+  }catch(e){ if(id === artifactId) $('flow').textContent = 'no pipeline result: ' + e.message; }
 }
 
 // ---- run log: every Capture & Run is one run in the ML repo's logs/ folder
 async function markRun(outcome){
   try{
-    const r = await api('/api/mark', {outcome, note:$('marknote').value});
+    const r = await api('/api/mark', {run_id:runId, outcome, note:$('marknote').value});
     $('runid').textContent = `run ${r.run_id}: grasp ${r.outcome} (logged)`;
     $('marknote').value = '';
   }catch(e){ $('runid').textContent = 'mark failed: ' + e.message; }
