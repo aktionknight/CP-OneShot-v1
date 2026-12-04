@@ -1,0 +1,2 @@
+00:25:33  running ml_semantic_grasp.py: 'Pick up the cube, put it on the right side of the marker.'
+00:25:36  saved ml_semantic_grasp.py

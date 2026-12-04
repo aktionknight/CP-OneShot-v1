@@ -1,0 +1,63 @@
+00:21:09  running ml_semantic_grasp.py: 'Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.'
+00:21:16    | ML worker: 'Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.'
+00:21:16    | [ml] instruction (verbatim): 'Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.'
+00:21:16    | [ml] parsed task: object='the wheel' action='pick' part=None avoid=None constraints=['Go to rest position first', 'put it on the right side of the given marker']
+00:21:16    | [ml] detected 'the wheel' score 0.40 box [683, 397, 743, 455]
+00:21:16    | [ml] decision: Missing calibrated score threshold
+00:21:16    | [ml] object centre [-0.005, -0.265, 0.006] (top surface), width 18 mm, top z 0.058382699571112605, table z -0.004 (depth)
+00:21:16    | [ml] note: no calibrated score threshold yet; using the best-ranked grasp
+00:21:16    | [ml] note: ML jaw axis was near vertical; jaws set square to the arm
+00:21:16    | [ml] note: elongated object: jaws close across its short side
+00:21:16    | [ml] timings ms: {"parse": 2556, "detect": 783, "disambiguate": 2473, "segment": 243, "cloud": 12, "pose": 2, "generate": 6, "filter": 6, "score": 50, "decide": 0}
+00:21:16    | [ml] wrote 3 waypoints to /home/duame/langgrasp_ui/work/targets.json
+00:21:16  script finished in 7.2s - 3 target(s), valid=True
+00:21:16    plan grasp: OK - rise 9 cm; travel (min 92 mm above table); hover 9 cm up, 9 cm straight down at 80 deg tilt; fingertips 4 mm off the object centre (fixed jaw, object 18 mm wide); STOPS 9 mm above the target (table in the way at this tilt); lowest gripper point 12 mm above table
+00:21:16    plan close: OK - same point as the previous waypoint: no motion; lowest gripper point 12 mm above table
+00:21:16    plan lift: OK - 5 step(s) up; lowest gripper point 20 mm above table
+00:21:16  IK + plan: 3/3 waypoints OK (table at z -0.004 m)
+00:22:00    plan grasp: OK - rise 9 cm; travel (min 92 mm above table); hover 9 cm up, 9 cm straight down at 80 deg tilt; fingertips 4 mm off the object centre (fixed jaw, object 18 mm wide); STOPS 9 mm above the target (table in the way at this tilt); lowest gripper point 12 mm above table
+00:22:00    plan close: OK - same point as the previous waypoint: no motion; lowest gripper point 12 mm above table
+00:22:00    plan lift: OK - 5 step(s) up; lowest gripper point 20 mm above table
+00:22:00  IK + plan: 3/3 waypoints OK (table at z -0.004 m)
+00:22:01    plan grasp: OK - rise 9 cm; travel (min 92 mm above table); hover 9 cm up, 9 cm straight down at 80 deg tilt; fingertips 4 mm off the object centre (fixed jaw, object 18 mm wide); STOPS 9 mm above the target (table in the way at this tilt); lowest gripper point 12 mm above table
+00:22:01    plan close: OK - same point as the previous waypoint: no motion; lowest gripper point 12 mm above table
+00:22:01    plan lift: OK - 5 step(s) up; lowest gripper point 20 mm above table
+00:22:01  IK + plan: 3/3 waypoints OK (table at z -0.004 m)
+00:22:03    plan grasp: OK - rise 9 cm; travel (min 92 mm above table); hover 9 cm up, 9 cm straight down at 80 deg tilt; fingertips 4 mm off the object centre (fixed jaw, object 18 mm wide); STOPS 9 mm above the target (table in the way at this tilt); lowest gripper point 12 mm above table
+00:22:03    plan close: OK - same point as the previous waypoint: no motion; lowest gripper point 12 mm above table
+00:22:03    plan lift: OK - 5 step(s) up; lowest gripper point 20 mm above table
+00:22:03  IK + plan: 3/3 waypoints OK (table at z -0.004 m)
+00:22:08    grasp: gripper -> 43 mm (-1.062 rad)
+00:22:09    grasp: 11 mm below plan -- halving sag bias
+00:22:11    grasp: 22 mm below plan -- halving sag bias
+00:22:12    grasp: 28 mm below plan -- halving sag bias
+00:22:14    grasp: 30 mm below plan -- halving sag bias
+00:22:16    grasp: 31 mm below plan -- halving sag bias
+00:22:17    grasp: 33 mm below plan -- halving sag bias
+00:22:19    grasp: 32 mm below plan -- halving sag bias
+00:22:20    grasp: 31 mm below plan -- halving sag bias
+00:22:22    grasp: 30 mm below plan -- halving sag bias
+00:22:22    grasp: travel to hover (2.5 s)
+00:22:25    grasp hover: 27.0 mm off -- aiming past: Shoulder_Pitch -1.5, Elbow -5.8
+00:22:27    grasp hover: 5.9 mm off -- aiming past: Shoulder_Pitch -3.4, Elbow -5.8
+00:22:28    grasp hover: aiming further did nothing (5.9 -> 7.0 mm) -- something is in the way; holding position
+00:22:28    grasp: above target, 7.0 mm off
+00:22:31    grasp: not descending (0.092 vs 0.080) -- retrying without sag bias
+00:22:33    grasp: 6 mm below plan -- halving sag bias
+00:22:35    grasp: 8 mm below plan -- halving sag bias
+00:22:37    grasp: 10 mm below plan -- halving sag bias
+00:22:39    grasp: 6 mm below plan -- halving sag bias
+00:22:40    grasp: 4 mm below plan -- halving sag bias
+00:22:45    grasp: 11.4 mm off -- aiming past: Shoulder_Rotation +0.8, Elbow +2.3
+00:22:47    grasp: 5.3 mm off -- aiming past: Shoulder_Rotation +0.8, Shoulder_Pitch +1.0, Elbow +2.3
+00:22:48    grasp: reached - 3.7 mm off
+00:22:50    close: gripper -> 0 mm (-1.550 rad)
+00:22:50    close: reached - 3.3 mm off
+00:22:52    lift: 7 mm below plan -- halving sag bias
+00:22:53    lift: 13 mm below plan -- halving sag bias
+00:22:55    lift: 10 mm below plan -- halving sag bias
+00:22:56    lift: 13 mm below plan -- halving sag bias
+00:22:58    lift: 17 mm below plan -- halving sag bias
+00:22:58    lift: 18.9 mm off -- aiming past: Shoulder_Pitch -3.5, Elbow -1.8
+00:22:59    lift: aiming further did nothing (18.9 -> 18.2 mm) -- something is in the way; holding position
+00:22:59    lift: BLOCKED - 18.2 mm off  (Shoulder_Pitch -3.5, Elbow -1.7)

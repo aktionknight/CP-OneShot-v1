@@ -1,0 +1,96 @@
+{
+ "instruction": "Pick up the red cube.",
+ "decision": {
+  "accepted": false,
+  "reason": "no feasible candidates after platform filtering",
+  "confidence": 0.0,
+  "best": null,
+  "n_candidates_raw": 12,
+  "n_candidates_feasible": 0,
+  "score_spread": 0.0,
+  "instruction": "Pick up the red cube.",
+  "constraints": [],
+  "grip_effort_scale": 1.0,
+  "alpha": 0.5,
+  "beta": 0.5,
+  "threshold": 1.0,
+  "schema_version": "1.0",
+  "timings_ms": {
+   "parse": 1132.94847600082,
+   "detect": 554.6003890012798,
+   "disambiguate": 4032.397769000454,
+   "segment": 311.3076909994561,
+   "cloud": 4.475538000406232,
+   "pose": 0.23172699911810923,
+   "generate": 3.466611000476405,
+   "filter": 4.742537001220626,
+   "decide": 0.006742999175912701
+  }
+ },
+ "model_recipe": {
+  "parser": "gemini-3.5-flash-lite",
+  "detector": "IDEA-Research/grounding-dino-tiny",
+  "segmenter": "facebook/sam2.1-hiera-tiny",
+  "scorer": "openai/clip-vit-base-patch32",
+  "geometry": "so-arm100-measured-2026-12-02",
+  "grounding": "verified-instance-and-part-mask-contrastive-v2"
+ },
+ "task": {
+  "raw_instruction": "Pick up the red cube.",
+  "target_object": "red cube",
+  "action": "pick",
+  "target_part": null,
+  "avoid_part": null,
+  "constraints": []
+ },
+ "detection": {
+  "label": "red cube",
+  "box": [
+   765.6397705078125,
+   390.884033203125,
+   850.80810546875,
+   477.5323486328125
+  ],
+  "score": 0.7710080146789551
+ },
+ "rejections": [
+  "radius 0.311 m outside [0.08, 0.31]",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "radius 0.311 m outside [0.08, 0.31]"
+ ],
+ "n_ranked": 0,
+ "object": {
+  "n_points": 1564,
+  "centroid_base": [
+   0.051482134332234725,
+   -0.2966071205639901,
+   0.03496927820335685
+  ],
+  "top_centre_xy": [
+   0.06265991568026613,
+   -0.2956875291769242
+  ],
+  "z_bottom": 0.00233547881112645,
+  "z_top": 0.0410605313543378,
+  "circle_xy": {
+   "centre": [
+    0.0629069472666471,
+    -0.2945662230668482
+   ],
+   "radius": 0.02118785929133047,
+   "median_resid_m": 0.0025243837306348597,
+   "n": 789
+  },
+  "table_z_base": -0.002631056769244383,
+  "table_source": "depth"
+ }
+}

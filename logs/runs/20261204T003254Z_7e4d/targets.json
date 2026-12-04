@@ -1,0 +1,128 @@
+{
+ "instruction": "Pick up the red cube instead of the cone",
+ "generated_by": "ml_pipeline.ui_bridge",
+ "table_z_base": -0.002563116773658919,
+ "object_width_m": 0.041860106686921764,
+ "object": {
+  "centre_base": [
+   0.0627343730139992,
+   -0.2965871387615631,
+   0.007436883226341081
+  ],
+  "width_m": 0.041860106686921764,
+  "top_z_base": 0.04021441705478053,
+  "centre_from": "top surface",
+  "table_from": "depth"
+ },
+ "ml": {
+  "accepted": false,
+  "reason": "no feasible candidates after platform filtering",
+  "confidence": 0.0,
+  "uncalibrated": true,
+  "grasp_ml": {
+   "position_base": [
+    0.0513290254678154,
+    -0.29641780136465834,
+    0.04021441705478053
+   ],
+   "approach_base": [
+    0.17062516793803853,
+    -0.9853360097277051,
+    0.0
+   ],
+   "jaw_axis_base": [
+    -0.7390554817344636,
+    -0.6736445612622726,
+    0.0
+   ],
+   "roll_rad": 0.0,
+   "width_m": 0.03985721863684208,
+   "score": null,
+   "source": "mask geometry"
+  },
+  "notes": [
+   "no side grasp passed the ML filter; top-down grasp from the object mask only",
+   "square or round object: jaws close sideways (perpendicular to the base->object direction)"
+  ],
+  "detection": {
+   "label": "red cube",
+   "box": [
+    764.884033203125,
+    390.67132568359375,
+    850.557861328125,
+    477.3114929199219
+   ],
+   "score": 0.7500270009040833
+  },
+  "task": {
+   "raw_instruction": "Pick up the red cube instead of the cone",
+   "target_object": "red cube",
+   "action": "pick",
+   "target_part": null,
+   "avoid_part": null,
+   "constraints": [
+    "do not pick the cone",
+    "choose the red cube"
+   ]
+  }
+ },
+ "targets": [
+  {
+   "name": "grasp",
+   "position_base": [
+    0.0627343730139992,
+    -0.2965871387615631,
+    0.007436883226341081
+   ],
+   "approach_base": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "jaw_axis_base": [
+    0.9783531855082486,
+    0.20694212815631044,
+    0.0
+   ],
+   "gripper_width_m": 0.06686010668692177
+  },
+  {
+   "name": "close",
+   "position_base": [
+    0.0627343730139992,
+    -0.2965871387615631,
+    0.007436883226341081
+   ],
+   "approach_base": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "jaw_axis_base": [
+    0.9783531855082486,
+    0.20694212815631044,
+    0.0
+   ],
+   "gripper_width_m": 0.00686010668692176
+  },
+  {
+   "name": "lift",
+   "position_base": [
+    0.0627343730139992,
+    -0.2965871387615631,
+    0.06243688322634108
+   ],
+   "approach_base": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "jaw_axis_base": [
+    0.9783531855082486,
+    0.20694212815631044,
+    0.0
+   ],
+   "gripper_width_m": 0.00686010668692176
+  }
+ ]
+}

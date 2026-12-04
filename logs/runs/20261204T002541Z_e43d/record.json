@@ -1,0 +1,597 @@
+{
+ "schema": "langgrasp-run/1",
+ "run_id": "20261204T002541Z_e43d",
+ "started_utc": "2026-12-04T00:25:41+00:00",
+ "script_name": "ml_semantic_grasp.py",
+ "instruction": "Pick up the cube, put it on the right side of the marker.",
+ "scene_meta": {
+  "stamp": 1796343941.3928757,
+  "K": [
+   [
+    643.273193359375,
+    0.0,
+    642.115966796875
+   ],
+   [
+    0.0,
+    642.6090087890625,
+    365.2928771972656
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "dist": [
+   -0.05368427187204361,
+   0.06379257887601852,
+   -0.0007979869260452688,
+   0.0012379206018522382,
+   -0.020517628639936447
+  ],
+  "T_base_cam": [
+   [
+    0.8765733479799795,
+    -0.38689018185972046,
+    0.28624317073377087,
+    -0.1673822965661769
+   ],
+   [
+    -0.4795938043662116,
+    -0.7517944462453143,
+    0.4525426978841282,
+    -0.4167189681209356
+   ],
+   [
+    0.040111699349619376,
+    -0.5339673190142388,
+    -0.8445531089280485,
+    0.46057219712936986
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "joints": {
+   "Shoulder_Rotation": -0.0030679615757712823,
+   "Shoulder_Pitch": -1.569031688316509,
+   "Elbow": 1.2827257135462093,
+   "Wrist_Pitch": 0.7116571424751359,
+   "Wrist_Roll": -1.5830681730979816
+  },
+  "rgb_shape": [
+   720,
+   1280,
+   3
+  ],
+  "depth_valid_frac": 0.8037651909722222
+ },
+ "calibration": {
+  "file": "/home/duame/.ros/so_arm_handeye.json",
+  "present": true,
+  "sha256_12": "a539a09c4f7c",
+  "modified_utc": "2026-12-03T23:16:37+00:00",
+  "method": "wide sweep + reprojection LSQ (4 Dec 2026)",
+  "n_samples": 41,
+  "heldout_marker_mm_median": 4.803960557172133,
+  "joint_offsets_deg": {
+   "Shoulder_Pitch": 2.298371962177994,
+   "Elbow": 0.8092227841048047,
+   "Wrist_Pitch": 7.815966349165603,
+   "Wrist_Roll": -90.0
+  }
+ },
+ "files": [
+  "rgb.png",
+  "depth.npy",
+  "meta.json",
+  "script_stdout.txt",
+  "targets.json",
+  "ml_result.json"
+ ],
+ "_dir": "/mnt/e/code/Github/CP-OneShot-v1/logs/runs/20261204T002541Z_e43d",
+ "status": "execute_incomplete",
+ "failure_reason": "lift: blocked",
+ "updated_utc": "2026-12-04T01:23:14+00:00",
+ "script": {
+  "returncode": 0,
+  "seconds": 11.99,
+  "valid": true,
+  "validation": "3 target(s) valid",
+  "error": null,
+  "stdout": "ML worker: 'Pick up the cube, put it on the right side of the marker.'\n[ml] instruction (verbatim): 'Pick up the cube, put it on the right side of the marker.'\n[ml] parsed task: object='cube' action='pick' part=None avoid=None constraints=['put it on the right side of the marker']\n[ml] detected 'cube' score 0.56 box [673, 369, 753, 457]\n[ml] decision: Missing calibrated score threshold\n[ml] object centre [0.01, -0.244, 0.007] (top surface), width 43 mm, top z 0.03981344658722787, table z -0.003 (depth)\n[ml] note: no calibrated score threshold yet; using the best-ranked grasp\n[ml] note: square or round object: jaws close sideways (perpendicular to the base->object direction)\n[ml] timings ms: {\"parse\": 2207, \"detect\": 523, \"disambiguate\": 7811, \"segment\": 426, \"cloud\": 5, \"pose\": 0, \"generate\": 5, \"filter\": 7, \"score\": 34, \"decide\": 0}\n[ml] wrote 3 waypoints to /home/duame/langgrasp_ui/work/targets.json\n",
+  "stderr": ""
+ },
+ "drift": {
+  "checked": false
+ },
+ "targets": {
+  "instruction": "Pick up the cube, put it on the right side of the marker.",
+  "generated_by": "ml_pipeline.ui_bridge",
+  "table_z_base": -0.0029739993403844756,
+  "object_width_m": 0.04261680536069837,
+  "object": {
+   "centre_base": [
+    0.009744181664167725,
+    -0.24412867893184056,
+    0.007026000659615525
+   ],
+   "width_m": 0.04261680536069837,
+   "top_z_base": 0.03981344658722787,
+   "centre_from": "top surface",
+   "table_from": "depth"
+  },
+  "ml": {
+   "accepted": false,
+   "reason": "Missing calibrated score threshold",
+   "confidence": 0.7510258755107839,
+   "uncalibrated": true,
+   "grasp_ml": {
+    "position_base": [
+     0.008870443762266464,
+     -0.25016189021172197,
+     0.02048773633400866
+    ],
+    "approach_base": [
+     0.03543654263932809,
+     -0.9993719284859722,
+     0.0
+    ],
+    "width_m": 0.05985514248730707,
+    "roll_rad": 0.7200546091456835,
+    "g_geometric": 0.7709936209015982,
+    "g_semantic_raw": 0.0034790709614753723,
+    "g_semantic": 0.7310581301199697,
+    "score": 0.7510258755107839,
+    "patch_uv": [
+     715.7233536381773,
+     418.94657965221774
+    ],
+    "reachable": true,
+    "reject_reason": null
+   },
+   "notes": [
+    "no calibrated score threshold yet; using the best-ranked grasp",
+    "square or round object: jaws close sideways (perpendicular to the base->object direction)"
+   ],
+   "detection": {
+    "label": "cube",
+    "box": [
+     672.5499267578125,
+     368.68133544921875,
+     752.7151489257812,
+     457.47027587890625
+    ],
+    "score": 0.5645227432250977
+   },
+   "task": {
+    "raw_instruction": "Pick up the cube, put it on the right side of the marker.",
+    "target_object": "cube",
+    "action": "pick",
+    "target_part": null,
+    "avoid_part": null,
+    "constraints": [
+     "put it on the right side of the marker"
+    ]
+   }
+  },
+  "targets": [
+   {
+    "name": "grasp",
+    "position_base": [
+     0.009744181664167725,
+     -0.24412867893184056,
+     0.007026000659615525
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "jaw_axis_base": [
+     0.9992043819871882,
+     0.03988236474434846,
+     0.0
+    ],
+    "gripper_width_m": 0.06761680536069836
+   },
+   {
+    "name": "close",
+    "position_base": [
+     0.009744181664167725,
+     -0.24412867893184056,
+     0.007026000659615525
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "jaw_axis_base": [
+     0.9992043819871882,
+     0.03988236474434846,
+     0.0
+    ],
+    "gripper_width_m": 0.007616805360698364
+   },
+   {
+    "name": "lift",
+    "position_base": [
+     0.009744181664167725,
+     -0.24412867893184056,
+     0.06202600065961553
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "jaw_axis_base": [
+     0.9992043819871882,
+     0.03988236474434846,
+     0.0
+    ],
+    "gripper_width_m": 0.007616805360698364
+   }
+  ]
+ },
+ "ml_result": {
+  "instruction": "Pick up the cube, put it on the right side of the marker.",
+  "decision": {
+   "accepted": false,
+   "reason": "Missing calibrated score threshold",
+   "confidence": 0.7510258755107839,
+   "best": {
+    "position_base": [
+     0.008870443762266464,
+     -0.25016189021172197,
+     0.02048773633400866
+    ],
+    "approach_base": [
+     0.03543654263932809,
+     -0.9993719284859722,
+     0.0
+    ],
+    "width_m": 0.05985514248730707,
+    "roll_rad": 0.7200546091456835,
+    "g_geometric": 0.7709936209015982,
+    "g_semantic_raw": 0.0034790709614753723,
+    "g_semantic": 0.7310581301199697,
+    "score": 0.7510258755107839,
+    "patch_uv": [
+     715.7233536381773,
+     418.94657965221774
+    ],
+    "reachable": true,
+    "reject_reason": null
+   },
+   "n_candidates_raw": 10,
+   "n_candidates_feasible": 2,
+   "score_spread": 0.22008499628245215,
+   "instruction": "Pick up the cube, put it on the right side of the marker.",
+   "constraints": [
+    "put it on the right side of the marker"
+   ],
+   "grip_effort_scale": 1.0,
+   "alpha": 0.5,
+   "beta": 0.5,
+   "threshold": 1.0,
+   "schema_version": "1.0",
+   "timings_ms": {
+    "parse": 2207.0132779999767,
+    "detect": 523.3452550000948,
+    "disambiguate": 7810.87974500042,
+    "segment": 425.89434100045764,
+    "cloud": 4.545152999526181,
+    "pose": 0.3166880005665007,
+    "generate": 5.352513999241637,
+    "filter": 6.827522000094177,
+    "score": 34.282607000022836,
+    "decide": 0.013316000149643514
+   }
+  },
+  "model_recipe": {
+   "parser": "gemini-3.5-flash-lite",
+   "detector": "IDEA-Research/grounding-dino-tiny",
+   "segmenter": "facebook/sam2.1-hiera-tiny",
+   "scorer": "openai/clip-vit-base-patch32",
+   "geometry": "so-arm100-measured-2026-12-02",
+   "grounding": "verified-instance-and-part-mask-contrastive-v2"
+  },
+  "task": {
+   "raw_instruction": "Pick up the cube, put it on the right side of the marker.",
+   "target_object": "cube",
+   "action": "pick",
+   "target_part": null,
+   "avoid_part": null,
+   "constraints": [
+    "put it on the right side of the marker"
+   ]
+  },
+  "detection": {
+   "label": "cube",
+   "box": [
+    672.5499267578125,
+    368.68133544921875,
+    752.7151489257812,
+    457.47027587890625
+   ],
+   "score": 0.5645227432250977
+  },
+  "rejections": [
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene"
+  ],
+  "n_ranked": 2,
+  "object": {
+   "n_points": 1653,
+   "centroid_base": [
+    -0.001965351687225142,
+    -0.2467354003338629,
+    0.03603189319980937
+   ],
+   "top_centre_xy": [
+    0.007320080846852775,
+    -0.24431437665817735
+   ],
+   "z_bottom": 0.0028762412379018574,
+   "z_top": 0.03981344658722787,
+   "circle_xy": {
+    "centre": [
+     0.010079330668357736,
+     -0.24294845424199543
+    ],
+    "radius": 0.024228830454967498,
+    "median_resid_m": 0.0020314148243338083,
+    "n": 621
+   },
+   "table_z_base": -0.0029739993403844756,
+   "table_source": "depth"
+  }
+ },
+ "plan": {
+  "joint_names": [
+   "Shoulder_Rotation",
+   "Shoulder_Pitch",
+   "Elbow",
+   "Wrist_Pitch",
+   "Wrist_Roll"
+  ],
+  "waypoints": [
+   {
+    "index": 0,
+    "name": "grasp",
+    "position_base": [
+     0.009744181664167725,
+     -0.24412867893184056,
+     0.007026000659615525
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "gripper_width_m": 0.06761680536069836,
+    "reachable": true,
+    "reason": "straight line failed (step 4/12 (fingertips z 0.081)): full approach instead; travel (min 82 mm above table); hover 8 cm up, 7 cm straight down at 80 deg tilt; fingertips 16 mm off the object centre (fixed jaw, object 43 mm wide); STOPS 10 mm above the target (table in the way at this tilt); lowest gripper point 14 mm above table",
+    "q": [
+     -0.13058,
+     -0.12607,
+     0.49196,
+     1.04507,
+     -1.66033
+    ],
+    "q_deg": [
+     -7.5,
+     -7.2,
+     28.2,
+     59.9,
+     -95.1
+    ],
+    "pos_err_mm": 10.89,
+    "dir_err_deg": 10,
+    "steps": 8,
+    "tilt_deg": 80,
+    "min_clear_mm": 14.2
+   },
+   {
+    "index": 1,
+    "name": "close",
+    "position_base": [
+     0.009744181664167725,
+     -0.24412867893184056,
+     0.007026000659615525
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "gripper_width_m": 0.007616805360698364,
+    "reachable": true,
+    "reason": "same point as the previous waypoint: no motion; lowest gripper point 14 mm above table",
+    "q": [
+     -0.13058,
+     -0.12607,
+     0.49196,
+     1.04507,
+     -1.66033
+    ],
+    "q_deg": [
+     -7.5,
+     -7.2,
+     28.2,
+     59.9,
+     -95.1
+    ],
+    "pos_err_mm": 10.89,
+    "dir_err_deg": 9.2,
+    "steps": 0,
+    "tilt_deg": 80.84294222263225,
+    "min_clear_mm": 14.2
+   },
+   {
+    "index": 2,
+    "name": "lift",
+    "position_base": [
+     0.009744181664167725,
+     -0.24412867893184056,
+     0.06202600065961553
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "gripper_width_m": 0.007616805360698364,
+    "reachable": true,
+    "reason": "5 step(s) up; lowest gripper point 21 mm above table",
+    "q": [
+     -0.13058,
+     -0.21697,
+     0.26503,
+     1.34734,
+     -1.6601
+    ],
+    "q_deg": [
+     -7.5,
+     -12.4,
+     15.2,
+     77.2,
+     -95.1
+    ],
+    "pos_err_mm": 1.05,
+    "dir_err_deg": 9.2,
+    "steps": 5,
+    "tilt_deg": 80.84294222263225,
+    "min_clear_mm": 21.1
+   }
+  ],
+  "all_reachable": true,
+  "table_z_base": -0.0029739993403844756,
+  "error": null,
+  "planned_utc": "2026-12-04T00:26:05+00:00"
+ },
+ "executions": [
+  {
+   "waypoints": [
+    {
+     "name": "grasp",
+     "ok": true,
+     "status": "reached",
+     "attempts": [
+      {
+       "attempt": 1,
+       "status": "blocked",
+       "ok": false,
+       "err_mm": 11.3
+      },
+      {
+       "attempt": 2,
+       "status": "reached",
+       "ok": true,
+       "err_mm": 3.7
+      }
+     ],
+     "err_mm": 3.7
+    },
+    {
+     "name": "close",
+     "ok": true,
+     "status": "reached",
+     "attempts": [
+      {
+       "attempt": 1,
+       "status": "reached",
+       "ok": true,
+       "err_mm": 3.9
+      }
+     ],
+     "err_mm": 3.9
+    },
+    {
+     "name": "lift",
+     "ok": false,
+     "status": "blocked",
+     "attempts": [
+      {
+       "attempt": 1,
+       "status": "blocked",
+       "ok": false,
+       "err_mm": 21.0
+      }
+     ],
+     "err_mm": 21.0
+    }
+   ],
+   "complete": false,
+   "error": null,
+   "executed_utc": "2026-12-04T00:27:19+00:00"
+  }
+ ],
+ "execute": {
+  "waypoints": [
+   {
+    "name": "grasp",
+    "ok": true,
+    "status": "reached",
+    "attempts": [
+     {
+      "attempt": 1,
+      "status": "blocked",
+      "ok": false,
+      "err_mm": 11.3
+     },
+     {
+      "attempt": 2,
+      "status": "reached",
+      "ok": true,
+      "err_mm": 3.7
+     }
+    ],
+    "err_mm": 3.7
+   },
+   {
+    "name": "close",
+    "ok": true,
+    "status": "reached",
+    "attempts": [
+     {
+      "attempt": 1,
+      "status": "reached",
+      "ok": true,
+      "err_mm": 3.9
+     }
+    ],
+    "err_mm": 3.9
+   },
+   {
+    "name": "lift",
+    "ok": false,
+    "status": "blocked",
+    "attempts": [
+     {
+      "attempt": 1,
+      "status": "blocked",
+      "ok": false,
+      "err_mm": 21.0
+     }
+    ],
+    "err_mm": 21.0
+   }
+  ],
+  "complete": false,
+  "error": null,
+  "executed_utc": "2026-12-04T00:27:19+00:00"
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "instruction": "Pick up the object that is on the right of the marker.",
+ "decision": {
+  "accepted": false,
+  "reason": "No target object detected",
+  "confidence": 0.0,
+  "best": null,
+  "n_candidates_raw": 0,
+  "n_candidates_feasible": 0,
+  "score_spread": 0.0,
+  "instruction": "Pick up the object that is on the right of the marker.",
+  "constraints": [
+   "must be on the right of the marker"
+  ],
+  "grip_effort_scale": 1.0,
+  "alpha": 0.5,
+  "beta": 0.5,
+  "threshold": 1.0,
+  "schema_version": "1.0",
+  "timings_ms": {
+   "parse": 1641.3462260006781,
+   "detect": 608.7920520003536,
+   "decide": 0.00908499896468129
+  }
+ },
+ "model_recipe": {
+  "parser": "gemini-3.5-flash-lite",
+  "detector": "IDEA-Research/grounding-dino-tiny",
+  "segmenter": "facebook/sam2.1-hiera-tiny",
+  "scorer": "openai/clip-vit-base-patch32",
+  "geometry": "so-arm100-measured-2026-12-02",
+  "grounding": "verified-instance-and-part-mask-contrastive-v2"
+ },
+ "task": {
+  "raw_instruction": "Pick up the object that is on the right of the marker.",
+  "target_object": "the object on the right of the marker",
+  "action": "pick",
+  "target_part": null,
+  "avoid_part": null,
+  "constraints": [
+   "must be on the right of the marker"
+  ]
+ },
+ "detection": null,
+ "rejections": [],
+ "n_ranked": 0,
+ "object": null
+}

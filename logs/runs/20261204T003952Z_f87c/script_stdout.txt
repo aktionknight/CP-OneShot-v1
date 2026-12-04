@@ -1,0 +1,10 @@
+ML worker: 'Pick up the red cube.'
+[ml] instruction (verbatim): 'Pick up the red cube.'
+[ml] parsed task: object='red cube' action='pick' part=None avoid=None constraints=[]
+[ml] detected 'red cube' score 0.73 box [550, 469, 633, 562]
+[ml] decision: Missing calibrated score threshold
+[ml] object centre [-0.111, -0.277, 0.004] (top surface), width 50 mm, top z 0.037874734004736926, table z -0.006 (depth)
+[ml] note: no calibrated score threshold yet; using the best-ranked grasp
+[ml] note: square or round object: jaws close sideways (perpendicular to the base->object direction)
+[ml] timings ms: {"parse": 4157, "detect": 593, "disambiguate": 7569, "segment": 419, "cloud": 4, "pose": 0, "generate": 3, "filter": 4, "score": 50, "decide": 0}
+[ml] wrote 3 waypoints to /home/duame/langgrasp_ui/work/targets.json

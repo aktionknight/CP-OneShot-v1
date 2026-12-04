@@ -1,0 +1,125 @@
+{
+ "instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+ "decision": {
+  "accepted": false,
+  "reason": "Missing calibrated score threshold",
+  "confidence": 0.7792273677053085,
+  "best": {
+   "position_base": [
+    0.004403189302277552,
+    -0.26878582342894597,
+    0.03504356306362291
+   ],
+   "approach_base": [
+    0.016379578875592857,
+    -0.9998658456992409,
+    0.0
+   ],
+   "width_m": 0.05150394077733488,
+   "roll_rad": 1.5619170689012132,
+   "g_geometric": 0.8273964485837255,
+   "g_semantic_raw": 0.0032135024666786194,
+   "g_semantic": 0.7310582868268914,
+   "score": 0.7792273677053085,
+   "patch_uv": [
+    726.6697513440802,
+    432.1427700028879
+   ],
+   "reachable": true,
+   "reject_reason": null
+  },
+  "n_candidates_raw": 13,
+  "n_candidates_feasible": 2,
+  "score_spread": 0.22943166550421246,
+  "instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+  "constraints": [
+   "Go to rest position first",
+   "put it on the right side of the given marker"
+  ],
+  "grip_effort_scale": 1.0,
+  "alpha": 0.5,
+  "beta": 0.5,
+  "threshold": 1.0,
+  "schema_version": "1.0",
+  "timings_ms": {
+   "parse": 2555.5973850005103,
+   "detect": 783.4671649998199,
+   "disambiguate": 2472.6615310000852,
+   "segment": 243.17845700079488,
+   "cloud": 11.899290000656038,
+   "pose": 1.691248999122763,
+   "generate": 6.446338999921863,
+   "filter": 5.503792999661528,
+   "score": 50.16815599992697,
+   "decide": 0.08606899973528925
+  }
+ },
+ "model_recipe": {
+  "parser": "gemini-3.5-flash-lite",
+  "detector": "IDEA-Research/grounding-dino-tiny",
+  "segmenter": "facebook/sam2.1-hiera-tiny",
+  "scorer": "openai/clip-vit-base-patch32",
+  "geometry": "so-arm100-measured-2026-12-02",
+  "grounding": "verified-instance-and-part-mask-contrastive-v2"
+ },
+ "task": {
+  "raw_instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+  "target_object": "the wheel",
+  "action": "pick",
+  "target_part": null,
+  "avoid_part": null,
+  "constraints": [
+   "Go to rest position first",
+   "put it on the right side of the given marker"
+  ]
+ },
+ "detection": {
+  "label": "the wheel",
+  "box": [
+   683.0859375,
+   397.3473815917969,
+   742.757568359375,
+   454.5810852050781
+  ],
+  "score": 0.4013145864009857
+ },
+ "rejections": [
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene"
+ ],
+ "n_ranked": 2,
+ "object": {
+  "n_points": 631,
+  "centroid_base": [
+   -0.009621289933763127,
+   -0.2640264755322198,
+   0.0463058359779836
+  ],
+  "top_centre_xy": [
+   -0.004973847913292917,
+   -0.2611741182542665
+  ],
+  "z_bottom": 0.006756171636009922,
+  "z_top": 0.058382699571112605,
+  "circle_xy": {
+   "centre": [
+    -0.009628442007707742,
+    -0.2620959104893726
+   ],
+   "radius": 0.009146624917452311,
+   "median_resid_m": 0.002585605516377035,
+   "n": 398
+  },
+  "table_z_base": -0.0036599723119902783,
+  "table_source": "depth"
+ }
+}

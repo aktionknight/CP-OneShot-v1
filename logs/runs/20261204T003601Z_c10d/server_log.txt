@@ -1,0 +1,50 @@
+00:36:01  running ml_semantic_grasp.py: 'Pick up the object that is on the left of the marker.'
+00:36:03    | ML worker: 'Pick up the object that is on the left of the marker.'
+00:36:03    | [ml] instruction (verbatim): 'Pick up the object that is on the left of the marker.'
+00:36:03    | [ml] parsed task: object='the object on the left of the marker' action='pick' part=None avoid=None constraints=['must be on the left of the marker']
+00:36:03    | [ml] decision: No target object detected
+00:36:03    | [ml] no targets: no grasp: No target object detected
+00:36:03  script FAILED (exit 1) after 2.1s
+00:36:15    plan grasp: OK - travel (min 82 mm above table); hover 8 cm up, 7 cm straight down at 80 deg tilt; fingertips 16 mm off the object centre (fixed jaw, object 43 mm wide); STOPS 10 mm above the target (table in the way at this tilt); lowest gripper point 14 mm above table
+00:36:15    plan close: OK - same point as the previous waypoint: no motion; lowest gripper point 14 mm above table
+00:36:15    plan lift: OK - 5 step(s) up; lowest gripper point 22 mm above table
+00:36:15  IK + plan: 3/3 waypoints OK (table at z -0.003 m)
+00:36:19    grasp: gripper -> 68 mm (-0.767 rad)
+00:36:19    grasp: travel to hover (5.5 s)
+00:36:25    grasp hover: 22.6 mm off -- aiming past: Shoulder_Pitch -1.0, Elbow -5.0
+00:36:27    grasp hover: 11.1 mm off -- aiming past: Shoulder_Pitch -2.5, Elbow -6.1
+00:36:28    grasp hover: aiming further did nothing (11.1 -> 13.2 mm) -- something is in the way; holding position
+00:36:28    grasp: above target, 13.2 mm off
+00:36:29    grasp: 6 mm below plan -- halving sag bias
+00:36:37    grasp: 4 mm below plan -- halving sag bias
+00:36:38    grasp: 8 mm below plan -- halving sag bias
+00:36:38    grasp: 8.4 mm off -- aiming past: Shoulder_Pitch -3.8
+00:36:40    grasp: aiming further did nothing (8.4 -> 12.4 mm) -- something is in the way; holding position
+00:36:40    grasp: BLOCKED - 12.4 mm off  (Shoulder_Pitch -3.1)
+00:36:51    grasp: backed off 7 cm up (step 8/9 (fingertips z 0.078))
+00:36:51    grasp: RETRY 2/3 after 'blocked'
+00:36:51    grasp: travel to hover (2.5 s)
+00:36:53    grasp hover: 53.5 mm off -- aiming past: Shoulder_Pitch -8.9, Elbow -5.3
+00:36:55    grasp hover: 40.3 mm off -- aiming past: Shoulder_Pitch -12.0, Elbow -6.6
+00:36:56    grasp hover: aiming further did nothing (40.3 -> 40.3 mm) -- something is in the way; holding position
+00:36:57    grasp: HOVER NOT REACHED (40.3 MM OFF) - 33.7 mm off  (Shoulder_Pitch -4.4, Elbow +20.7, Wrist_Pitch -22.5)
+00:36:59    grasp: backed off 1 cm up (step 2/4 (fingertips z 0.068))
+00:36:59    grasp: RETRY 3/3 after 'hover not reached (40.3 mm off)'
+00:36:59    grasp: travel to hover (2.5 s)
+00:37:01    grasp hover: 57.1 mm off -- aiming past: Shoulder_Pitch -10.4, Elbow -4.7
+00:37:03    grasp hover: 3.8 mm off -- aiming past: Shoulder_Pitch -9.1, Elbow -5.9
+00:37:05    grasp hover: aiming further did nothing (3.8 -> 4.0 mm) -- something is in the way; holding position
+00:37:05    grasp: above target, 4.0 mm off
+00:37:07    grasp: not descending (0.090 vs 0.067) -- retrying without sag bias
+00:37:12    grasp: 8 mm below plan -- halving sag bias
+00:37:13    grasp: 12 mm below plan -- halving sag bias
+00:37:15    grasp: 12 mm below plan -- halving sag bias
+00:37:15    grasp: 13.8 mm off -- aiming past: Shoulder_Pitch -3.2
+00:37:16    grasp: aiming further did nothing (13.8 -> 13.9 mm) -- something is in the way; holding position
+00:37:16    grasp: BLOCKED - 13.9 mm off  (Shoulder_Pitch -3.2)
+00:37:24  homing: rising 6 cm straight up first
+00:37:33  homing: rise stopped early (step 7/10 (fingertips z 0.069): 11.1 mm off; tilt 4.8 deg off; joints at limit: Wrist_Pitch)
+00:37:33  homing to rest pose [-0.9, -91.7, 72.9, 39.8, -90.9] (path min 23 mm above table)
+00:37:39    at rest, worst joint 1.8 deg off  (Shoulder_Pitch -1.8)
+00:37:46  saved ml_semantic_grasp.py
+00:37:46  captured 1280x720, depth valid 80%

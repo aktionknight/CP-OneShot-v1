@@ -1,0 +1,4 @@
+ML worker: 'There is a'
+[ml] instruction (verbatim): 'There is a'
+[ml] decision: parse failed: Parser did not identify a target object
+[ml] no targets: no grasp: parse failed: Parser did not identify a target object

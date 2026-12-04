@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangGrasp Control</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --line:#272b36; --ink:#e6e9ef;
+    --dim:#8b93a7; --accent:#4f8cff; --ok:#3ecf8e; --warn:#f0b429; --bad:#f2555a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:18px;padding:10px 16px;
+         background:var(--panel);border-bottom:1px solid var(--line);
+         position:sticky;top:0;z-index:10;flex-wrap:wrap}
+  h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.3px}
+  .pill{font-size:12px;padding:3px 9px;border-radius:999px;
+        border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .pill b{color:var(--ink);font-weight:600}
+  .pill.ok{border-color:#1d5e43;color:var(--ok)}
+  .pill.bad{border-color:#6b2b2f;color:var(--bad)}
+  main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(420px,1.1fr);
+       gap:14px;padding:14px;align-items:start}
+  @media(max-width:1000px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+        padding:14px;min-width:0}
+  .card h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;
+           letter-spacing:.9px;color:var(--dim);font-weight:600}
+  img#cam{width:100%;border-radius:8px;background:#000;display:block;
+          aspect-ratio:16/9;object-fit:contain}
+  textarea,select,input{width:100%;background:#0c0e13;color:var(--ink);
+    border:1px solid var(--line);border-radius:7px;padding:9px;
+    font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+  textarea{min-height:300px;resize:vertical}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:9px 0}
+  button{background:var(--accent);color:#fff;border:0;border-radius:7px;
+    padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  button.go{background:var(--ok);color:#06281c}
+  button.stop{background:var(--bad)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  pre{background:#0c0e13;border:1px solid var(--line);border-radius:7px;
+      padding:10px;overflow:auto;max-height:260px;margin:0;
+      font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;
+      word-break:break-word}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:6px 7px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:600;text-transform:uppercase;font-size:10.5px;
+     letter-spacing:.6px}
+  td.mono{font-family:ui-monospace,Menlo,monospace}
+  .yes{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
+  .note{color:var(--dim);font-size:12px;margin:8px 0 0}
+  .banner{border-radius:7px;padding:9px 11px;font-size:12.5px;margin:9px 0}
+  .banner.warn{background:#2e240c;border:1px solid #6b5416;color:#f7d279}
+  .banner.bad{background:#2e1416;border:1px solid #6b2b2f;color:#ffb3b6}
+  .banner.ok{background:#0e2b20;border:1px solid #1d5e43;color:#8ee9c0}
+  .wide{grid-column:1/-1}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+  .seg button{background:transparent;color:var(--dim);border-radius:0;padding:5px 11px;
+              font-size:12px;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--accent);color:#fff}
+  td.jog{white-space:nowrap;text-align:right;width:1%}
+  td.jog button{padding:4px 0;width:38px;font-size:16px;line-height:1;
+                touch-action:none;user-select:none}
+  td.jog button:active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  #jogmsg{min-height:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>LangGrasp Control</h1>
+  <span class="pill" id="p-ros">ROS <b>…</b></span>
+  <span class="pill" id="p-cam">Camera <b>…</b></span>
+  <span class="pill" id="p-arm">Arm <b>…</b></span>
+  <span class="pill" id="p-cal">Calibration <b>…</b></span>
+  <span style="flex:1"></span>
+  <button class="ghost" onclick="home()">Home arm</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Camera</h2>
+    <img id="cam" src="/stream.mjpg" alt="camera stream">
+    <div class="row">
+      <button class="ghost" onclick="capture()">Capture scene</button>
+      <span class="note" id="capinfo"></span>
+    </div>
+    <div id="calwarn"></div>
+    <h2 style="margin-top:16px">Manual jog</h2>
+    <div class="row">
+      <span class="note" style="margin:0">step</span>
+      <span class="seg" id="stepseg">
+        <button data-s="1">1°</button><button data-s="5" class="on">5°</button><button data-s="10">10°</button>
+      </span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="setRest()">Set rest = current</button>
+      <button class="ghost" onclick="home()">Home arm</button>
+    </div>
+    <table><thead><tr><th>joint</th><th>now (deg)</th><th></th></tr></thead>
+      <tbody id="joints"><tr><td colspan="3" class="note">waiting for joint states…</td></tr></tbody>
+    </table>
+    <p class="note" id="jogmsg">Click to step, hold to keep moving. Limits come from the URDF.</p>
+  </section>
+
+  <section class="card">
+    <h2>ML script</h2>
+    <div class="row">
+      <input id="instr" style="flex:1" placeholder="Instruction for the ML pipeline, e.g. pick up the red cube"
+             onkeydown="if(event.key==='Enter') runScript()">
+      <button class="ghost" id="btn-mic" onclick="toggleMic()" title="Speak the instruction">&#127908; Speak</button>
+    </div>
+    <div class="row">
+      <select id="scriptsel" style="flex:1" onchange="loadScript()"></select>
+      <button class="ghost" onclick="saveScript()">Save</button>
+      <button onclick="runScript()" id="btn-run">Capture &amp; Run</button>
+    </div>
+    <textarea id="editor" spellcheck="false"></textarea>
+    <p class="note">Called as <code>python3 -I script.py --scene &lt;dir&gt; --out targets.json [--instruction "..."]</code>.
+       Write the JSON to <code>--out</code>; the schema is in the README.</p>
+    <h2 style="margin-top:14px">Script output</h2>
+    <pre id="scriptout">—</pre>
+    <h2 style="margin-top:14px">How your instruction went through the pipeline</h2>
+    <div id="mlbanner" style="display:none;padding:6px 10px;margin:4px 0;border-radius:6px;background:#5a1d1d;color:#ffd7d7;font-weight:600"></div>
+    <pre id="flow">—</pre>
+  </section>
+
+  <section class="card wide">
+    <h2>Targets &amp; inverse kinematics</h2>
+    <div class="row">
+      <button class="ghost" onclick="solve()" id="btn-solve">Solve IK</button>
+      <button class="go" onclick="execute()" id="btn-exec" disabled>Execute on arm</button>
+      <span class="note" style="margin-left:12px">grasp result:</span>
+      <button class="ghost" onclick="markRun('success')" title="Object was lifted and held">&#10003; Succeeded</button>
+      <button class="ghost" onclick="markRun('failed')" title="Missed, dropped or wrong object">&#10007; Failed</button>
+      <input id="marknote" style="width:180px" placeholder="note (optional)">
+      <span class="note" id="runid"></span>
+      <span style="flex:1"></span>
+      <label class="note" for="tool">gripper axis</label>
+      <select id="tool" style="width:auto" onchange="setTool()">
+        <option value="0,0,1">+Z</option><option value="0,0,-1">-Z</option>
+        <option value="1,0,0">+X</option><option value="-1,0,0">-X</option>
+        <option value="0,1,0">+Y</option><option value="0,-1,0">-Y</option>
+      </select>
+      <span class="note" id="solvenote"></span>
+    </div>
+    <p class="note">The gripper axis is the direction the jaws point in the
+      <code>Fixed_Gripper</code> frame. If every waypoint reports
+      "cannot achieve that approach", try another axis &mdash; it is the
+      commonest cause.</p>
+    <div id="execbanner"></div>
+    <table>
+      <thead><tr><th>#</th><th>waypoint</th><th>position (m)</th><th>approach</th>
+        <th>grip</th><th>reach</th><th>joints (deg)</th><th>err</th></tr></thead>
+      <tbody id="wps"><tr><td colspan="8" class="note">no solution yet</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card wide">
+    <h2>Log</h2>
+    <pre id="log">—</pre>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let loadedText = null;
+let solved = false;
+let bootId = null, executing = false;
+
+async function api(path, body){
+  const o = body ? {method:'POST', headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify(body)} : {};
+  const r = await fetch(path, o);
+  const j = await r.json().catch(()=>({error:'bad response'}));
+  if(!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const pill = (el, label, good, text) => {
+  el.className = 'pill ' + (good ? 'ok' : 'bad');
+  el.innerHTML = label + ' <b>' + text + '</b>';
+};
+
+async function poll(){
+  try{
+    const s = await api('/api/status');
+    // reload after a server restart, but never while the arm is moving
+    if(s.boot_id){
+      if(bootId && s.boot_id !== bootId && !executing && !s.busy){ location.reload(); return; }
+      if(!bootId) bootId = s.boot_id;
+    }
+    pill($('p-ros'), 'ROS', s.ros, s.ros ? 'connected' : 'offline');
+    pill($('p-cam'), 'Camera', !!s.camera, s.camera ? (s.fps||0)+' fps' : 'no frames');
+    pill($('p-arm'), 'Arm', !!s.joints, s.joints ? 'ready' : 'no joint states');
+    pill($('p-cal'), 'Calibration', !!s.calibrated, s.calibrated ? 'loaded' : 'missing');
+    if(s.tool_axis) $('tool').value = s.tool_axis.map(v=>Math.round(v)).join(',');
+    $('calwarn').innerHTML = s.calibrated ? '' :
+      '<div class="banner warn">No hand-eye calibration. Camera coordinates '
+      + 'cannot be converted to robot coordinates — run calib_sweep.py.</div>';
+    if(s.joints) renderJog(s);
+  }catch(e){ pill($('p-ros'),'ROS',false,'server down'); }
+  try{ $('log').textContent = (await api('/api/log')).lines.join('\n') || '—';
+       $('log').scrollTop = $('log').scrollHeight; }catch(e){}
+}
+
+async function listScripts(){
+  const j = await api('/api/scripts');
+  $('scriptsel').innerHTML = j.scripts.map(s=>`<option>${s}</option>`).join('')
+    || '<option>(put a .py in scripts/)</option>';
+  if(j.scripts.length) loadScript();
+}
+async function loadScript(){
+  const n = $('scriptsel').value;
+  if(!n || n.startsWith('(')) return;
+  $('editor').value = loadedText = (await api('/api/script?name='+encodeURIComponent(n))).text;
+}
+async function saveScript(){
+  await api('/api/save_script', {name:$('scriptsel').value, text:$('editor').value});
+  $('scriptout').textContent = 'saved';
+}
+async function capture(){
+  try{ const m = await api('/api/capture', {});
+    $('capinfo').textContent = `${m.rgb_shape[1]}×${m.rgb_shape[0]}, depth valid `
+      + `${(m.depth_valid_frac*100).toFixed(0)}%`;
+  }catch(e){ $('capinfo').textContent = e.message; }
+}
+async function runScript(){
+  $('btn-run').disabled = true;
+  $('scriptout').textContent = 'running…';
+  try{
+    // save only real edits: a tab opened earlier must not overwrite a newer script on disk
+    if($('editor').value !== loadedText) await saveScript();
+    const r = await api('/api/run', {script:$('scriptsel').value,
+                                         instruction:$('instr').value});
+    let t = `exit ${r.returncode}  (${r.seconds}s)\n`;
+    if(r.stdout) t += '\n--- stdout ---\n' + r.stdout;
+    if(r.stderr) t += '\n--- stderr ---\n' + r.stderr;
+    if(r.error)  t += '\n--- error ---\n' + r.error;
+    if(r.targets) t += '\n--- targets.json ---\n' + JSON.stringify(r.targets, null, 1);
+    if(r.validation) t += '\n\nvalidation: ' + r.validation;
+    $('scriptout').textContent = t;
+    if(r.run_id) $('runid').textContent = 'run ' + r.run_id;
+    if($('scriptsel').value.startsWith('ml_')) showFlow($('instr').value);
+    solved = false; $('btn-exec').disabled = true;
+    // no detection or no safe grasp: nothing to plan or execute this run
+    const why = ((r.stdout||'').match(/no targets: (.*)/) || [])[1];
+    const b = $('mlbanner');
+    if(!r.valid){
+      b.textContent = (why && why.startsWith('nothing detected') ? 'Nothing detected - not attempting this run. '
+                       : 'No targets - not attempting this run. ') + (why || r.error || '');
+      b.style.display = 'block';
+      $('wps').innerHTML = '';
+    } else b.style.display = 'none';
+    if(r.valid) solve();
+  }catch(e){ $('scriptout').textContent = 'ERROR: ' + e.message; }
+  finally{ $('btn-run').disabled = false; }
+}
+async function solve(){
+  $('btn-solve').disabled = true;
+  try{
+    const r = await api('/api/solve', {});
+    $('wps').innerHTML = r.waypoints.map(w => `<tr>
+      <td>${w.index}</td><td>${w.name}</td>
+      <td class="mono">${w.position_base.map(v=>v.toFixed(3)).join(', ')}</td>
+      <td class="mono">${w.approach_base ? w.approach_base.map(v=>v.toFixed(2)).join(', ') : '—'}</td>
+      <td class="mono">${w.gripper_width_m!=null ? (w.gripper_width_m*1000).toFixed(0)+' mm' : '—'}</td>
+      <td class="${w.reachable?'yes':'no'}">${w.reachable?'yes':'NO'}</td>
+      <td class="mono">${w.q_deg ? w.q_deg.join(', ') : '—'}</td>
+      <td class="mono">${w.pos_err_mm} mm / ${w.dir_err_deg}°</td></tr>`).join('');
+    solved = r.all_reachable;
+    $('btn-exec').disabled = !solved;
+    $('solvenote').textContent = r.waypoints.filter(w=>w.reachable).length
+      + ' of ' + r.waypoints.length + ' reachable';
+    $('execbanner').innerHTML = solved ? '' :
+      '<div class="banner bad">Some waypoints are unreachable. Execution is '
+      + 'blocked — the arm will not move to a partial plan.</div>';
+  }catch(e){ $('solvenote').textContent = e.message; }
+  finally{ $('btn-solve').disabled = false; }
+}
+async function execute(){
+  executing = true;
+  try{ return await _execute(); } finally{ executing = false; }
+}
+async function _execute(){
+  if(!confirm('Move the arm through these waypoints?')) return;
+  $('btn-exec').disabled = true;
+  $('execbanner').innerHTML = '<div class="banner warn">Executing — keep clear.</div>';
+  try{
+    const r = await api('/api/execute', {});
+    $('execbanner').innerHTML = r.complete
+      ? '<div class="banner ok">Completed all waypoints.</div>'
+      : '<div class="banner bad">Stopped early — see the log.</div>';
+  }catch(e){
+    $('execbanner').innerHTML = '<div class="banner bad">'+e.message+'</div>';
+  }finally{ $('btn-exec').disabled = !solved; }
+}
+async function setTool(){
+  const v = $('tool').value.split(',').map(Number);
+  try{ await api('/api/tool_axis', {axis:v}); solved=false;
+       $('btn-exec').disabled=true; solve(); }catch(e){ alert(e.message); }
+}
+// ------------------------------------------------------------------ jog
+let jogStep = 5, jogBusy = false, jogTimer = null, jogNames = '';
+const GRIP_RAD = [-1.55, -1.00, -0.50, 0.00, 0.25, 0.50];
+const GRIP_MM  = [0, 48, 90, 120, 130, 145];
+function gripMM(r){
+  if(r <= GRIP_RAD[0]) return GRIP_MM[0];
+  for(let i=1;i<GRIP_RAD.length;i++) if(r <= GRIP_RAD[i]){
+    const t = (r-GRIP_RAD[i-1])/(GRIP_RAD[i]-GRIP_RAD[i-1]);
+    return GRIP_MM[i-1] + t*(GRIP_MM[i]-GRIP_MM[i-1]); }
+  return GRIP_MM[GRIP_MM.length-1];
+}
+function stopJog(){ if(jogTimer){ clearInterval(jogTimer); jogTimer = null; } }
+function renderJog(s){
+  const vals = Object.assign({}, s.joints);
+  if(s.gripper !== null && s.gripper !== undefined) vals.Gripper = s.gripper;
+  const names = Object.keys(vals);
+  const tb = $('joints');
+  if(names.join() !== jogNames){           // build rows once; never rebuild
+    jogNames = names.join();               // under a held button
+    tb.innerHTML = names.map(n => `<tr><td>${n}</td>`
+      + `<td class="mono" id="jd-${n}">–</td><td class="jog">`
+      + `<button class="ghost" data-j="${n}" data-d="-1">−</button> `
+      + `<button class="ghost" data-j="${n}" data-d="1">+</button></td></tr>`).join('');
+    tb.querySelectorAll('button').forEach(b => {
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); stopJog();
+        const go = () => jog(b.dataset.j, +b.dataset.d * jogStep);
+        go(); jogTimer = setInterval(go, 450);
+      });
+      ['pointerup','pointerleave','pointercancel'].forEach(ev =>
+        b.addEventListener(ev, stopJog));
+    });
+  }
+  for(const n of names){
+    const deg = vals[n]*180/Math.PI;
+    $('jd-'+n).textContent = n === 'Gripper'
+      ? `${deg.toFixed(1)}  (≈${gripMM(vals[n]).toFixed(0)} mm)` : deg.toFixed(1);
+  }
+}
+async function jog(joint, d){
+  if(jogBusy) return;                      // never queue clicks behind a slow call
+  jogBusy = true;
+  try{
+    const r = await api('/api/jog', {joint, delta_deg:d});
+    $('jogmsg').textContent = `${joint} → ${r.target_deg}°` + (r.clamped ? '  (at limit)' : '');
+    if(r.clamped) stopJog();
+  }catch(e){ stopJog(); $('jogmsg').textContent = 'jog refused: ' + e.message; }
+  finally{ jogBusy = false; }
+}
+window.addEventListener('blur', stopJog);
+document.querySelectorAll('#stepseg button').forEach(b => b.onclick = () => {
+  jogStep = +b.dataset.s;
+  document.querySelectorAll('#stepseg button').forEach(x => x.classList.toggle('on', x === b));
+});
+
+async function setRest(){
+  if(!confirm('Save the arm\u2019s CURRENT pose as the rest position?')) return;
+  try{ const r = await api('/api/set_rest', {});
+       $('jogmsg').textContent = 'Rest pose saved: ' + r.rest_deg.join(', ') + '°'
+         + (r.gripper_rad !== null ? `, gripper ${r.gripper_rad} rad` : ''); }
+  catch(e){ alert(e.message); }
+}
+async function home(){
+  if(!confirm('Move the arm to the saved rest pose?')) return;
+  try{ await api('/api/home', {}); }catch(e){ alert(e.message); }
+}
+listScripts(); poll(); setInterval(poll, 1200);
+
+// ---- voice: record in the browser, transcribe with the ML repo's Gemini call
+let rec = null, recChunks = [];
+async function toggleMic(){
+  const b = $('btn-mic');
+  if(rec){ rec.stop(); return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    rec = new MediaRecorder(stream); recChunks = [];
+    rec.ondataavailable = e => recChunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      rec = null; b.textContent = '\u{1F3A4} Speak'; b.disabled = true;
+      $('flow').textContent = 'transcribing…';
+      try{
+        const wav = await toWav(new Blob(recChunks));
+        const r = await api('/api/transcribe', {audio_b64: wav, mime_type:'audio/wav'});
+        $('instr').value = r.text;
+        $('flow').textContent = 'heard: ' + JSON.stringify(r.text) + '\n(running your pipeline…)';
+        runScript();
+      }catch(e){ $('flow').textContent = 'voice failed: ' + e.message; }
+      finally{ b.disabled = false; }
+    };
+    rec.start(); b.textContent = '⏹ Stop';
+  }catch(e){ $('flow').textContent = 'microphone unavailable: ' + e.message; }
+}
+async function toWav(blob){            // any recording -> 16 kHz mono 16-bit WAV, base64
+  const ctx = new AudioContext();
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+  const rate = 16000, n = Math.round(buf.duration * rate);
+  const off = new OfflineAudioContext(1, n, rate);
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const out = new DataView(new ArrayBuffer(44 + n * 2));
+  const w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  w(0,'RIFF'); out.setUint32(4, 36 + n*2, true); w(8,'WAVEfmt ');
+  out.setUint32(16,16,true); out.setUint16(20,1,true); out.setUint16(22,1,true);
+  out.setUint32(24,rate,true); out.setUint32(28,rate*2,true); out.setUint16(32,2,true);
+  out.setUint16(34,16,true); w(36,'data'); out.setUint32(40, n*2, true);
+  for(let i = 0; i < n; i++) out.setInt16(44 + i*2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true);
+  let bin = ''; const bytes = new Uint8Array(out.buffer);
+  for(let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+// ---- prompt flow: raw text -> Gemini parse -> detection -> decision -> waypoints
+async function showFlow(sent){
+  try{
+    const r = await api('/api/ml_result');
+    const m = r.ml, t = r.targets, k = m.task || {}, d = m.detection;
+    if(m.instruction !== sent) throw new Error('the pipeline did not finish this instruction (see Script output)');
+    let s = '1. you typed/said : ' + JSON.stringify(sent) + '\n';
+    s += '2. Gemini parse   : object=' + JSON.stringify(k.target_object) + '  action=' + JSON.stringify(k.action)
+       + '  part=' + JSON.stringify(k.target_part) + '  avoid=' + JSON.stringify(k.avoid_part)
+       + '  constraints=' + JSON.stringify(k.constraints) + '\n';
+    s += '3. detection      : ' + (d ? `${JSON.stringify(d.label)} score ${d.score.toFixed(2)} box [${d.box.map(Math.round)}]` : 'none') + '\n';
+    s += '4. decision       : ' + m.decision.reason + '\n';
+    if(m.object) s += '   object         : top z ' + m.object.z_top.toFixed(3) + ' m, table z ' + m.object.table_z_base.toFixed(3) + ' m (' + m.object.table_source + ')\n';
+    if(t && t.instruction === sent){
+      s += '5. waypoints      : width ' + (t.object_width_m*1000).toFixed(0) + ' mm, centre from ' + t.object.centre_from + '\n';
+      for(const w of t.targets) s += `   ${w.name.padEnd(6)} [${w.position_base.map(v=>v.toFixed(3))}] jaws ${(w.gripper_width_m*1000).toFixed(0)} mm\n`;
+      for(const n of (t.ml.notes || [])) s += '   note: ' + n + '\n';
+    } else s += '5. waypoints      : none written\n';
+    s += '\nNext: Solve IK plans only. The arm moves only when you press Execute.';
+    $('flow').textContent = s;
+  }catch(e){ $('flow').textContent = 'no pipeline result: ' + e.message; }
+}
+
+// ---- run log: every Capture & Run is one run in the ML repo's logs/ folder
+async function markRun(outcome){
+  try{
+    const r = await api('/api/mark', {outcome, note:$('marknote').value});
+    $('runid').textContent = `run ${r.run_id}: grasp ${r.outcome} (logged)`;
+    $('marknote').value = '';
+  }catch(e){ $('runid').textContent = 'mark failed: ' + e.message; }
+}
+</script>
+</body>
+</html>

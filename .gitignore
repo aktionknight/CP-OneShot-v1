@@ -2,3 +2,5 @@
 .env
 __pycache__/
 *.py[cod]
+logs/runs/*/depth.npy
+*.egg-info/

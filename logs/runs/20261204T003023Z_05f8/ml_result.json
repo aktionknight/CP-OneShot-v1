@@ -1,0 +1,43 @@
+{
+ "instruction": "douleur douleur",
+ "decision": {
+  "accepted": false,
+  "reason": "Unsupported pick action: none",
+  "confidence": 0.0,
+  "best": null,
+  "n_candidates_raw": 0,
+  "n_candidates_feasible": 0,
+  "score_spread": 0.0,
+  "instruction": "douleur douleur",
+  "constraints": [],
+  "grip_effort_scale": 1.0,
+  "alpha": 0.5,
+  "beta": 0.5,
+  "threshold": 1.0,
+  "schema_version": "1.0",
+  "timings_ms": {
+   "parse": 915.7363920003263,
+   "decide": 0.059809999584103934
+  }
+ },
+ "model_recipe": {
+  "parser": "gemini-3.5-flash-lite",
+  "detector": "IDEA-Research/grounding-dino-tiny",
+  "segmenter": "facebook/sam2.1-hiera-tiny",
+  "scorer": "openai/clip-vit-base-patch32",
+  "geometry": "so-arm100-measured-2026-12-02",
+  "grounding": "verified-instance-and-part-mask-contrastive-v2"
+ },
+ "task": {
+  "raw_instruction": "douleur douleur",
+  "target_object": "unknown",
+  "action": "none",
+  "target_part": null,
+  "avoid_part": null,
+  "constraints": []
+ },
+ "detection": null,
+ "rejections": [],
+ "n_ranked": 0,
+ "object": null
+}

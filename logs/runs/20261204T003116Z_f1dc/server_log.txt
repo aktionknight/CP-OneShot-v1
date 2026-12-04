@@ -1,0 +1,31 @@
+00:31:16  running ml_semantic_grasp.py: 'Pick up the conical item on the left of the square and then pick it up by the orange handle.'
+00:31:29    | ML worker: 'Pick up the conical item on the left of the square and then pick it up by the orange handle.'
+00:31:29    | [ml] instruction (verbatim): 'Pick up the conical item on the left of the square and then pick it up by the orange handle.'
+00:31:29    | [ml] parsed task: object='the conical item on the left of the square' action='pick' part='orange handle' avoid=None constraints=['pick up by the orange handle']
+00:31:29    | [ml] decision: Target object did not match any detected candidate
+00:31:29    | [ml] no targets: no grasp: Target object did not match any detected candidate
+00:31:29  script FAILED (exit 1) after 12.9s
+00:31:42    plan grasp: OK - straight line failed (step 4/11 (fingertips z 0.072)): full approach instead; travel (min 82 mm above table); hover 8 cm up, 7 cm straight down at 80 deg tilt; fingertips 16 mm off the object centre (fixed jaw, object 43 mm wide); STOPS 10 mm above the target (table in the way at this tilt); lowest gripper point 14 mm above table
+00:31:42    plan close: OK - same point as the previous waypoint: no motion; lowest gripper point 14 mm above table
+00:31:42    plan lift: OK - 5 step(s) up; lowest gripper point 21 mm above table
+00:31:42  IK + plan: 3/3 waypoints OK (table at z -0.003 m)
+00:31:54    grasp: gripper -> 68 mm (-0.766 rad)
+00:31:54    grasp: travel to hover (3.9 s)
+00:31:58    grasp hover: 20.4 mm off -- aiming past: Elbow -5.1
+00:32:00    grasp: above target, 4.1 mm off
+00:32:08    grasp: 22.3 mm off -- aiming past: Wrist_Pitch -0.9
+00:32:09    grasp: reached - 3.9 mm off
+00:32:11    close: gripper -> 8 mm (-1.463 rad)
+00:32:11    close: reached - 3.7 mm off
+00:32:13    lift: 5 mm below plan -- halving sag bias
+00:32:14    lift: 15 mm below plan -- halving sag bias
+00:32:16    lift: 23 mm below plan -- halving sag bias
+00:32:17    lift: 27 mm below plan -- halving sag bias
+00:32:19    lift: 28 mm below plan -- halving sag bias
+00:32:19    lift: 36.4 mm off -- aiming past: Shoulder_Pitch -5.8, Elbow -4.8
+00:32:21    lift: reached - 4.4 mm off
+00:32:28  homing: rising 4 cm straight up first
+00:32:34  homing to rest pose [-0.9, -91.7, 72.9, 39.8, -90.9] (path min 73 mm above table)
+00:32:42    at rest, worst joint 1.8 deg off  (Shoulder_Pitch -1.8)
+00:32:54  [voice] heard: 'Pick up the red cube instead of the cone'
+00:32:54  captured 1280x720, depth valid 80%

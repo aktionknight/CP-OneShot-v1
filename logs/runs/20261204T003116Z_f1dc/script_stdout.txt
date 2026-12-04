@@ -1,0 +1,5 @@
+ML worker: 'Pick up the conical item on the left of the square and then pick it up by the orange handle.'
+[ml] instruction (verbatim): 'Pick up the conical item on the left of the square and then pick it up by the orange handle.'
+[ml] parsed task: object='the conical item on the left of the square' action='pick' part='orange handle' avoid=None constraints=['pick up by the orange handle']
+[ml] decision: Target object did not match any detected candidate
+[ml] no targets: no grasp: Target object did not match any detected candidate

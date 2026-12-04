@@ -1,0 +1,9 @@
+00:30:47  running ml_semantic_grasp.py: 'ये बात से मानती'
+00:30:53    | ML worker: 'ये बात से मानती'
+00:30:53    | [ml] instruction (verbatim): 'ये बात से मानती'
+00:30:53    | [ml] parsed task: object='unknown' action='unknown' part=None avoid=None constraints=[]
+00:30:53    | [ml] decision: Unsupported pick action: unknown
+00:30:53    | [ml] no targets: no grasp: Unsupported pick action: unknown
+00:30:53  script FAILED (exit 1) after 6.1s
+00:31:11  [voice] heard: 'Pick up the conical item on the left of the square and then pick it up by the orange handle.'
+00:31:11  captured 1280x720, depth valid 80%

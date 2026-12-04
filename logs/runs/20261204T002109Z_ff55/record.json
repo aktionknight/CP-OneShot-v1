@@ -1,0 +1,592 @@
+{
+ "schema": "langgrasp-run/1",
+ "run_id": "20261204T002109Z_ff55",
+ "started_utc": "2026-12-04T00:21:09+00:00",
+ "script_name": "ml_semantic_grasp.py",
+ "instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+ "scene_meta": {
+  "stamp": 1796343669.1967144,
+  "K": [
+   [
+    643.273193359375,
+    0.0,
+    642.115966796875
+   ],
+   [
+    0.0,
+    642.6090087890625,
+    365.2928771972656
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "dist": [
+   -0.05368427187204361,
+   0.06379257887601852,
+   -0.0007979869260452688,
+   0.0012379206018522382,
+   -0.020517628639936447
+  ],
+  "T_base_cam": [
+   [
+    0.8765733479799795,
+    -0.38689018185972046,
+    0.28624317073377087,
+    -0.1673822965661769
+   ],
+   [
+    -0.4795938043662116,
+    -0.7517944462453143,
+    0.4525426978841282,
+    -0.4167189681209356
+   ],
+   [
+    0.040111699349619376,
+    -0.5339673190142388,
+    -0.8445531089280485,
+    0.46057219712936986
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "joints": {
+   "Shoulder_Rotation": -0.039883500485026674,
+   "Shoulder_Pitch": -0.0227790541277827,
+   "Elbow": 0.4405702609969923,
+   "Wrist_Pitch": 1.0568028197494053,
+   "Wrist_Roll": 0.08436894333371026
+  },
+  "rgb_shape": [
+   720,
+   1280,
+   3
+  ],
+  "depth_valid_frac": 0.789287109375
+ },
+ "calibration": {
+  "file": "/home/duame/.ros/so_arm_handeye.json",
+  "present": true,
+  "sha256_12": "a539a09c4f7c",
+  "modified_utc": "2026-12-03T23:16:37+00:00",
+  "method": "wide sweep + reprojection LSQ (4 Dec 2026)",
+  "n_samples": 41,
+  "heldout_marker_mm_median": 4.803960557172133,
+  "joint_offsets_deg": {
+   "Shoulder_Pitch": 2.298371962177994,
+   "Elbow": 0.8092227841048047,
+   "Wrist_Pitch": 7.815966349165603,
+   "Wrist_Roll": -90.0
+  }
+ },
+ "files": [
+  "rgb.png",
+  "depth.npy",
+  "meta.json",
+  "script_stdout.txt",
+  "targets.json",
+  "ml_result.json"
+ ],
+ "_dir": "/mnt/e/code/Github/CP-OneShot-v1/logs/runs/20261204T002109Z_ff55",
+ "status": "execute_incomplete",
+ "failure_reason": "lift: blocked",
+ "updated_utc": "2026-12-04T01:23:14+00:00",
+ "script": {
+  "returncode": 0,
+  "seconds": 7.23,
+  "valid": true,
+  "validation": "3 target(s) valid",
+  "error": null,
+  "stdout": "ML worker: 'Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.'\n[ml] instruction (verbatim): 'Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.'\n[ml] parsed task: object='the wheel' action='pick' part=None avoid=None constraints=['Go to rest position first', 'put it on the right side of the given marker']\n[ml] detected 'the wheel' score 0.40 box [683, 397, 743, 455]\n[ml] decision: Missing calibrated score threshold\n[ml] object centre [-0.005, -0.265, 0.006] (top surface), width 18 mm, top z 0.058382699571112605, table z -0.004 (depth)\n[ml] note: no calibrated score threshold yet; using the best-ranked grasp\n[ml] note: ML jaw axis was near vertical; jaws set square to the arm\n[ml] note: elongated object: jaws close across its short side\n[ml] timings ms: {\"parse\": 2556, \"detect\": 783, \"disambiguate\": 2473, \"segment\": 243, \"cloud\": 12, \"pose\": 2, \"generate\": 6, \"filter\": 6, \"score\": 50, \"decide\": 0}\n[ml] wrote 3 waypoints to /home/duame/langgrasp_ui/work/targets.json\n",
+  "stderr": ""
+ },
+ "drift": {
+  "checked": false
+ },
+ "targets": {
+  "instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+  "generated_by": "ml_pipeline.ui_bridge",
+  "table_z_base": -0.0036599723119902783,
+  "object_width_m": 0.01756641143788351,
+  "object": {
+   "centre_base": [
+    -0.00492735430239917,
+    -0.26456674032026856,
+    0.006340027688009722
+   ],
+   "width_m": 0.01756641143788351,
+   "top_z_base": 0.058382699571112605,
+   "centre_from": "top surface",
+   "table_from": "depth"
+  },
+  "ml": {
+   "accepted": false,
+   "reason": "Missing calibrated score threshold",
+   "confidence": 0.7792273677053085,
+   "uncalibrated": true,
+   "grasp_ml": {
+    "position_base": [
+     0.004403189302277552,
+     -0.26878582342894597,
+     0.03504356306362291
+    ],
+    "approach_base": [
+     0.016379578875592857,
+     -0.9998658456992409,
+     0.0
+    ],
+    "width_m": 0.05150394077733488,
+    "roll_rad": 1.5619170689012132,
+    "g_geometric": 0.8273964485837255,
+    "g_semantic_raw": 0.0032135024666786194,
+    "g_semantic": 0.7310582868268914,
+    "score": 0.7792273677053085,
+    "patch_uv": [
+     726.6697513440802,
+     432.1427700028879
+    ],
+    "reachable": true,
+    "reject_reason": null
+   },
+   "notes": [
+    "no calibrated score threshold yet; using the best-ranked grasp",
+    "ML jaw axis was near vertical; jaws set square to the arm",
+    "elongated object: jaws close across its short side"
+   ],
+   "detection": {
+    "label": "the wheel",
+    "box": [
+     683.0859375,
+     397.3473815917969,
+     742.757568359375,
+     454.5810852050781
+    ],
+    "score": 0.4013145864009857
+   },
+   "task": {
+    "raw_instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+    "target_object": "the wheel",
+    "action": "pick",
+    "target_part": null,
+    "avoid_part": null,
+    "constraints": [
+     "Go to rest position first",
+     "put it on the right side of the given marker"
+    ]
+   }
+  },
+  "targets": [
+   {
+    "name": "grasp",
+    "position_base": [
+     -0.00492735430239917,
+     -0.26456674032026856,
+     0.006340027688009722
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "jaw_axis_base": [
+     0.9135454576426009,
+     0.4067366430758002,
+     0.0
+    ],
+    "gripper_width_m": 0.04256641143788351
+   },
+   {
+    "name": "close",
+    "position_base": [
+     -0.00492735430239917,
+     -0.26456674032026856,
+     0.006340027688009722
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "jaw_axis_base": [
+     0.9135454576426009,
+     0.4067366430758002,
+     0.0
+    ],
+    "gripper_width_m": 0.0
+   },
+   {
+    "name": "lift",
+    "position_base": [
+     -0.00492735430239917,
+     -0.26456674032026856,
+     0.061340027688009724
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "jaw_axis_base": [
+     0.9135454576426009,
+     0.4067366430758002,
+     0.0
+    ],
+    "gripper_width_m": 0.0
+   }
+  ]
+ },
+ "ml_result": {
+  "instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+  "decision": {
+   "accepted": false,
+   "reason": "Missing calibrated score threshold",
+   "confidence": 0.7792273677053085,
+   "best": {
+    "position_base": [
+     0.004403189302277552,
+     -0.26878582342894597,
+     0.03504356306362291
+    ],
+    "approach_base": [
+     0.016379578875592857,
+     -0.9998658456992409,
+     0.0
+    ],
+    "width_m": 0.05150394077733488,
+    "roll_rad": 1.5619170689012132,
+    "g_geometric": 0.8273964485837255,
+    "g_semantic_raw": 0.0032135024666786194,
+    "g_semantic": 0.7310582868268914,
+    "score": 0.7792273677053085,
+    "patch_uv": [
+     726.6697513440802,
+     432.1427700028879
+    ],
+    "reachable": true,
+    "reject_reason": null
+   },
+   "n_candidates_raw": 13,
+   "n_candidates_feasible": 2,
+   "score_spread": 0.22943166550421246,
+   "instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+   "constraints": [
+    "Go to rest position first",
+    "put it on the right side of the given marker"
+   ],
+   "grip_effort_scale": 1.0,
+   "alpha": 0.5,
+   "beta": 0.5,
+   "threshold": 1.0,
+   "schema_version": "1.0",
+   "timings_ms": {
+    "parse": 2555.5973850005103,
+    "detect": 783.4671649998199,
+    "disambiguate": 2472.6615310000852,
+    "segment": 243.17845700079488,
+    "cloud": 11.899290000656038,
+    "pose": 1.691248999122763,
+    "generate": 6.446338999921863,
+    "filter": 5.503792999661528,
+    "score": 50.16815599992697,
+    "decide": 0.08606899973528925
+   }
+  },
+  "model_recipe": {
+   "parser": "gemini-3.5-flash-lite",
+   "detector": "IDEA-Research/grounding-dino-tiny",
+   "segmenter": "facebook/sam2.1-hiera-tiny",
+   "scorer": "openai/clip-vit-base-patch32",
+   "geometry": "so-arm100-measured-2026-12-02",
+   "grounding": "verified-instance-and-part-mask-contrastive-v2"
+  },
+  "task": {
+   "raw_instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+   "target_object": "the wheel",
+   "action": "pick",
+   "target_part": null,
+   "avoid_part": null,
+   "constraints": [
+    "Go to rest position first",
+    "put it on the right side of the given marker"
+   ]
+  },
+  "detection": {
+   "label": "the wheel",
+   "box": [
+    683.0859375,
+    397.3473815917969,
+    742.757568359375,
+    454.5810852050781
+   ],
+   "score": 0.4013145864009857
+  },
+  "rejections": [
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene",
+   "grasp collides with surrounding scene"
+  ],
+  "n_ranked": 2,
+  "object": {
+   "n_points": 631,
+   "centroid_base": [
+    -0.009621289933763127,
+    -0.2640264755322198,
+    0.0463058359779836
+   ],
+   "top_centre_xy": [
+    -0.004973847913292917,
+    -0.2611741182542665
+   ],
+   "z_bottom": 0.006756171636009922,
+   "z_top": 0.058382699571112605,
+   "circle_xy": {
+    "centre": [
+     -0.009628442007707742,
+     -0.2620959104893726
+    ],
+    "radius": 0.009146624917452311,
+    "median_resid_m": 0.002585605516377035,
+    "n": 398
+   },
+   "table_z_base": -0.0036599723119902783,
+   "table_source": "depth"
+  }
+ },
+ "plan": {
+  "joint_names": [
+   "Shoulder_Rotation",
+   "Shoulder_Pitch",
+   "Elbow",
+   "Wrist_Pitch",
+   "Wrist_Roll"
+  ],
+  "waypoints": [
+   {
+    "index": 0,
+    "name": "grasp",
+    "position_base": [
+     -0.00492735430239917,
+     -0.26456674032026856,
+     0.006340027688009722
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "gripper_width_m": 0.04256641143788351,
+    "reachable": true,
+    "reason": "rise 9 cm; travel (min 92 mm above table); hover 9 cm up, 9 cm straight down at 80 deg tilt; fingertips 4 mm off the object centre (fixed jaw, object 18 mm wide); STOPS 9 mm above the target (table in the way at this tilt); lowest gripper point 12 mm above table",
+    "q": [
+     0.00671,
+     0.02851,
+     0.32278,
+     1.06033,
+     -1.14997
+    ],
+    "q_deg": [
+     0.4,
+     1.6,
+     18.5,
+     60.8,
+     -65.9
+    ],
+    "pos_err_mm": 9.96,
+    "dir_err_deg": 10,
+    "steps": 19,
+    "tilt_deg": 80,
+    "min_clear_mm": 11.9
+   },
+   {
+    "index": 1,
+    "name": "close",
+    "position_base": [
+     -0.00492735430239917,
+     -0.26456674032026856,
+     0.006340027688009722
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "gripper_width_m": 0.0,
+    "reachable": true,
+    "reason": "same point as the previous waypoint: no motion; lowest gripper point 12 mm above table",
+    "q": [
+     0.00671,
+     0.02851,
+     0.32278,
+     1.06033,
+     -1.14997
+    ],
+    "q_deg": [
+     0.4,
+     1.6,
+     18.5,
+     60.8,
+     -65.9
+    ],
+    "pos_err_mm": 9.96,
+    "dir_err_deg": 9.1,
+    "steps": 0,
+    "tilt_deg": 80.87991716292734,
+    "min_clear_mm": 11.9
+   },
+   {
+    "index": 2,
+    "name": "lift",
+    "position_base": [
+     -0.00492735430239917,
+     -0.26456674032026856,
+     0.061340027688009724
+    ],
+    "approach_base": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "gripper_width_m": 0.0,
+    "reachable": true,
+    "reason": "5 step(s) up; lowest gripper point 20 mm above table",
+    "q": [
+     0.00671,
+     -0.0648,
+     0.1048,
+     1.35401,
+     -1.15108
+    ],
+    "q_deg": [
+     0.4,
+     -3.7,
+     6.0,
+     77.6,
+     -66.0
+    ],
+    "pos_err_mm": 1.13,
+    "dir_err_deg": 9.1,
+    "steps": 5,
+    "tilt_deg": 80.87991716292734,
+    "min_clear_mm": 20.3
+   }
+  ],
+  "all_reachable": true,
+  "table_z_base": -0.0036599723119902783,
+  "error": null,
+  "planned_utc": "2026-12-04T00:22:03+00:00"
+ },
+ "executions": [
+  {
+   "waypoints": [
+    {
+     "name": "grasp",
+     "ok": true,
+     "status": "reached",
+     "attempts": [
+      {
+       "attempt": 1,
+       "status": "reached",
+       "ok": true,
+       "err_mm": 3.7
+      }
+     ],
+     "err_mm": 3.7
+    },
+    {
+     "name": "close",
+     "ok": true,
+     "status": "reached",
+     "attempts": [
+      {
+       "attempt": 1,
+       "status": "reached",
+       "ok": true,
+       "err_mm": 3.3
+      }
+     ],
+     "err_mm": 3.3
+    },
+    {
+     "name": "lift",
+     "ok": false,
+     "status": "blocked",
+     "attempts": [
+      {
+       "attempt": 1,
+       "status": "blocked",
+       "ok": false,
+       "err_mm": 18.2
+      }
+     ],
+     "err_mm": 18.2
+    }
+   ],
+   "complete": false,
+   "error": null,
+   "executed_utc": "2026-12-04T00:22:59+00:00"
+  }
+ ],
+ "execute": {
+  "waypoints": [
+   {
+    "name": "grasp",
+    "ok": true,
+    "status": "reached",
+    "attempts": [
+     {
+      "attempt": 1,
+      "status": "reached",
+      "ok": true,
+      "err_mm": 3.7
+     }
+    ],
+    "err_mm": 3.7
+   },
+   {
+    "name": "close",
+    "ok": true,
+    "status": "reached",
+    "attempts": [
+     {
+      "attempt": 1,
+      "status": "reached",
+      "ok": true,
+      "err_mm": 3.3
+     }
+    ],
+    "err_mm": 3.3
+   },
+   {
+    "name": "lift",
+    "ok": false,
+    "status": "blocked",
+    "attempts": [
+     {
+      "attempt": 1,
+      "status": "blocked",
+      "ok": false,
+      "err_mm": 18.2
+     }
+    ],
+    "err_mm": 18.2
+   }
+  ],
+  "complete": false,
+  "error": null,
+  "executed_utc": "2026-12-04T00:22:59+00:00"
+ }
+}

@@ -1,0 +1,5 @@
+ML worker: 'ये बात से मानती'
+[ml] instruction (verbatim): 'ये बात से मानती'
+[ml] parsed task: object='unknown' action='unknown' part=None avoid=None constraints=[]
+[ml] decision: Unsupported pick action: unknown
+[ml] no targets: no grasp: Unsupported pick action: unknown

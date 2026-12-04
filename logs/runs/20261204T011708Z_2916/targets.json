@@ -1,0 +1,240 @@
+{
+ "instruction": "pick up the red cube",
+ "generated_by": "ml_pipeline.ui_bridge",
+ "table_z_base": -0.004016850134151595,
+ "object_width_m": 0.04620834565742253,
+ "grasp_alternatives": [
+  {
+   "rotation_deg": 90,
+   "jaw_axis_base": [
+    0.3409108671579955,
+    0.9400956231435096,
+    0.0
+   ],
+   "object_width_m": 0.04311061417537457,
+   "open_width_m": 0.06811061417537456,
+   "close_width_m": 0.008110614175374564
+  },
+  {
+   "rotation_deg": 45,
+   "jaw_axis_base": [
+    0.9058083760361736,
+    0.4236876041409637,
+    0.0
+   ],
+   "object_width_m": 0.04427916895629422,
+   "open_width_m": 0.06927916895629421,
+   "close_width_m": 0.009279168956294215
+  },
+  {
+   "rotation_deg": -45,
+   "jaw_axis_base": [
+    0.42368760414096385,
+    -0.9058083760361735,
+    0.0
+   ],
+   "object_width_m": 0.049929650516501695,
+   "open_width_m": 0.07492965051650169,
+   "close_width_m": 0.014929650516501691
+  },
+  {
+   "rotation_deg": 20,
+   "jaw_axis_base": [
+    0.9999993035477418,
+    0.0011802135532834738,
+    0.0
+   ],
+   "object_width_m": 0.04015479590453227,
+   "open_width_m": 0.06515479590453227,
+   "close_width_m": 0.005154795904532265
+  },
+  {
+   "rotation_deg": -20,
+   "jaw_axis_base": [
+    0.7668025362544305,
+    -0.6418830659814705,
+    0.0
+   ],
+   "object_width_m": 0.05083031187669091,
+   "open_width_m": 0.07583031187669091,
+   "close_width_m": 0.015830311876690907
+  },
+  {
+   "rotation_deg": 65,
+   "jaw_axis_base": [
+    0.706271751713658,
+    0.707940825727208,
+    0.0
+   ],
+   "object_width_m": 0.045869233809553295,
+   "open_width_m": 0.07086923380955329,
+   "close_width_m": 0.010869233809553291
+  },
+  {
+   "rotation_deg": -65,
+   "jaw_axis_base": [
+    0.08833140453224146,
+    -0.9960911419008611,
+    0.0
+   ],
+   "object_width_m": 0.04391906943306009,
+   "open_width_m": 0.06891906943306009,
+   "close_width_m": 0.00891906943306009
+  },
+  {
+   "rotation_deg": 10,
+   "jaw_axis_base": [
+    0.98501200907341,
+    -0.17248577327178122,
+    0.0
+   ],
+   "object_width_m": 0.0423214885071585,
+   "open_width_m": 0.0673214885071585,
+   "close_width_m": 0.007321488507158497
+  },
+  {
+   "rotation_deg": -10,
+   "jaw_axis_base": [
+    0.8666149074157322,
+    -0.4989775568548367,
+    0.0
+   ],
+   "object_width_m": 0.04919712511566324,
+   "open_width_m": 0.07419712511566323,
+   "close_width_m": 0.014197125115663234
+  },
+  {
+   "rotation_deg": 35,
+   "jaw_axis_base": [
+    0.9656196918229675,
+    0.2599588635990652,
+    0.0
+   ],
+   "object_width_m": 0.04270770951244257,
+   "open_width_m": 0.06770770951244257,
+   "close_width_m": 0.007707709512442568
+  }
+ ],
+ "object": {
+  "centre_base": [
+   -0.07786615035265816,
+   -0.21472365415574446,
+   0.005983149865848405
+  ],
+  "width_m": 0.04620834565742253,
+  "top_z_base": 0.04045868433016486,
+  "centre_from": "top surface",
+  "table_from": "depth"
+ },
+ "ml": {
+  "accepted": false,
+  "reason": "Missing calibrated score threshold",
+  "confidence": 0.8000036142271785,
+  "uncalibrated": true,
+  "grasp_ml": {
+   "position_base": [
+    -0.07905551606358582,
+    -0.22374351560117892,
+    0.01727566588562654
+   ],
+   "approach_base": [
+    -0.3331469236451234,
+    -0.9428749266290786,
+    0.0
+   ],
+   "width_m": 0.056324543269881094,
+   "roll_rad": 0.825686736731598,
+   "g_geometric": 0.8132575536154116,
+   "g_semantic_raw": 0.003742903470993042,
+   "g_semantic": 0.7867496748389454,
+   "score": 0.8000036142271785,
+   "patch_uv": [
+    598.7227391684742,
+    440.9964886672632
+   ],
+   "reachable": true,
+   "reject_reason": null
+  },
+  "notes": [
+   "no calibrated score threshold yet; using the best-ranked grasp",
+   "square or round object: jaws close sideways (perpendicular to the base->object direction)"
+  ],
+  "detection": {
+   "label": "red cube",
+   "box": [
+    555.8402099609375,
+    383.49609375,
+    633.0369873046875,
+    471.6639709472656
+   ],
+   "score": 0.7826710939407349
+  },
+  "task": {
+   "raw_instruction": "pick up the red cube",
+   "target_object": "red cube",
+   "action": "pick",
+   "target_part": null,
+   "avoid_part": null,
+   "constraints": []
+  }
+ },
+ "targets": [
+  {
+   "name": "grasp",
+   "position_base": [
+    -0.07786615035265816,
+    -0.21472365415574446,
+    0.005983149865848405
+   ],
+   "approach_base": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "jaw_axis_base": [
+    0.9400956231435096,
+    -0.34091086715799557,
+    0.0
+   ],
+   "gripper_width_m": 0.07120834565742254
+  },
+  {
+   "name": "close",
+   "position_base": [
+    -0.07786615035265816,
+    -0.21472365415574446,
+    0.005983149865848405
+   ],
+   "approach_base": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "jaw_axis_base": [
+    0.9400956231435096,
+    -0.34091086715799557,
+    0.0
+   ],
+   "gripper_width_m": 0.011208345657422528
+  },
+  {
+   "name": "lift",
+   "position_base": [
+    -0.07786615035265816,
+    -0.21472365415574446,
+    0.06098314986584841
+   ],
+   "approach_base": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "jaw_axis_base": [
+    0.9400956231435096,
+    -0.34091086715799557,
+    0.0
+   ],
+   "gripper_width_m": 0.011208345657422528
+  }
+ ]
+}

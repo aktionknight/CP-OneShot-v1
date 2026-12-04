@@ -1,0 +1,111 @@
+{
+ "instruction": "Pick up the red cube.",
+ "decision": {
+  "accepted": false,
+  "reason": "Missing calibrated score threshold",
+  "confidence": 0.7596775636211064,
+  "best": {
+   "position_base": [
+    -0.10911029898225535,
+    -0.2786194922375511,
+    0.01498251561310765
+   ],
+   "approach_base": [
+    -0.36464649720930753,
+    -0.9311460315508963,
+    0.0
+   ],
+   "width_m": 0.06287528086228493,
+   "roll_rad": -0.7365291300483416,
+   "g_geometric": 0.7670996459231125,
+   "g_semantic_raw": 0.004749134182929993,
+   "g_semantic": 0.7522554813191002,
+   "score": 0.7596775636211064,
+   "patch_uv": [
+    595.7059475437304,
+    522.0508009021262
+   ],
+   "reachable": true,
+   "reject_reason": null
+  },
+  "n_candidates_raw": 7,
+  "n_candidates_feasible": 4,
+  "score_spread": 0.2730264458136905,
+  "instruction": "Pick up the red cube.",
+  "constraints": [],
+  "grip_effort_scale": 1.0,
+  "alpha": 0.5,
+  "beta": 0.5,
+  "threshold": 1.0,
+  "schema_version": "1.0",
+  "timings_ms": {
+   "parse": 4157.0856329999515,
+   "detect": 593.1966339994688,
+   "disambiguate": 7568.981237000116,
+   "segment": 418.8522330005071,
+   "cloud": 4.436101000464987,
+   "pose": 0.20779499936907087,
+   "generate": 2.8288290013733786,
+   "filter": 4.297962999771698,
+   "score": 49.71357599970361,
+   "decide": 0.014569000995834358
+  }
+ },
+ "model_recipe": {
+  "parser": "gemini-3.5-flash-lite",
+  "detector": "IDEA-Research/grounding-dino-tiny",
+  "segmenter": "facebook/sam2.1-hiera-tiny",
+  "scorer": "openai/clip-vit-base-patch32",
+  "geometry": "so-arm100-measured-2026-12-02",
+  "grounding": "verified-instance-and-part-mask-contrastive-v2"
+ },
+ "task": {
+  "raw_instruction": "Pick up the red cube.",
+  "target_object": "red cube",
+  "action": "pick",
+  "target_part": null,
+  "avoid_part": null,
+  "constraints": []
+ },
+ "detection": {
+  "label": "red cube",
+  "box": [
+   550.0965576171875,
+   468.51513671875,
+   632.6310424804688,
+   561.5012817382812
+  ],
+  "score": 0.7253564596176147
+ },
+ "rejections": [
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene",
+  "grasp collides with surrounding scene"
+ ],
+ "n_ranked": 4,
+ "object": {
+  "n_points": 1068,
+  "centroid_base": [
+   -0.11202280665374836,
+   -0.27705485489629234,
+   0.03547862195810264
+  ],
+  "top_centre_xy": [
+   -0.111283347785195,
+   -0.27647049612518987
+  ],
+  "z_bottom": -0.00432016830196733,
+  "z_top": 0.037874734004736926,
+  "circle_xy": {
+   "centre": [
+    -0.11015975597343483,
+    -0.2757278835354344
+   ],
+   "radius": 0.023574573635487796,
+   "median_resid_m": 0.0019548080205389427,
+   "n": 146
+  },
+  "table_z_base": -0.005685926872280783,
+  "table_source": "depth"
+ }
+}

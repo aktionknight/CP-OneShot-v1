@@ -1,0 +1,9 @@
+00:30:23  running ml_semantic_grasp.py: 'douleur douleur'
+00:30:25    | ML worker: 'douleur douleur'
+00:30:25    | [ml] instruction (verbatim): 'douleur douleur'
+00:30:25    | [ml] parsed task: object='unknown' action='none' part=None avoid=None constraints=[]
+00:30:25    | [ml] decision: Unsupported pick action: none
+00:30:25    | [ml] no targets: no grasp: Unsupported pick action: none
+00:30:25  script FAILED (exit 1) after 2.4s
+00:30:47  [voice] heard: 'ये बात से मानती'
+00:30:47  captured 1280x720, depth valid 80%

@@ -1,0 +1,27 @@
+00:33:08  running ml_semantic_grasp.py: 'Pick up the red cube.'
+00:33:14  saved ml_semantic_grasp.py
+00:33:15  saved ml_semantic_grasp.py
+00:33:15  saved ml_semantic_grasp.py
+00:33:16  saved ml_semantic_grasp.py
+00:33:16  saved ml_semantic_grasp.py
+00:33:16    | ML worker: 'Pick up the red cube.'
+00:33:16    | [ml] instruction (verbatim): 'Pick up the red cube.'
+00:33:16    | [ml] parsed task: object='red cube' action='pick' part=None avoid=None constraints=[]
+00:33:16    | [ml] detected 'red cube' score 0.77 box [766, 391, 851, 478]
+00:33:16    | [ml] decision: no feasible candidates after platform filtering
+00:33:16    | [ml] object centre [0.063, -0.296, 0.007] (top surface), width 41 mm, top z 0.0410605313543378, table z -0.003 (depth)
+00:33:16    | [ml] note: no side grasp passed the ML filter; top-down grasp from the object mask only
+00:33:16    | [ml] note: square or round object: jaws close sideways (perpendicular to the base->object direction)
+00:33:16    | [ml] timings ms: {"parse": 1133, "detect": 555, "disambiguate": 4032, "segment": 311, "cloud": 4, "pose": 0, "generate": 3, "filter": 5, "decide": 0}
+00:33:16    | [ml] wrote 3 waypoints to /home/duame/langgrasp_ui/work/targets.json
+00:33:16  script finished in 8.5s - 3 target(s), valid=True
+00:33:16    plan grasp: OK - travel (min 82 mm above table); hover 8 cm up, 7 cm straight down at 80 deg tilt; fingertips 15 mm off the object centre (fixed jaw, object 41 mm wide); STOPS 10 mm above the target (table in the way at this tilt); lowest gripper point 14 mm above table
+00:33:16    plan close: OK - same point as the previous waypoint: no motion; lowest gripper point 14 mm above table
+00:33:16    plan lift: OK - 5 step(s) up; lowest gripper point 22 mm above table
+00:33:16  IK + plan: 3/3 waypoints OK (table at z -0.003 m)
+00:33:17  saved ml_semantic_grasp.py
+00:33:17  saved ml_semantic_grasp.py
+00:33:17  saved ml_semantic_grasp.py
+00:33:17  saved ml_semantic_grasp.py
+00:33:17  saved ml_semantic_grasp.py
+00:33:19  captured 1280x720, depth valid 80%

@@ -1,0 +1,2 @@
+usage: close_lift.py [-h] [--scene SCENE] [--out OUT]
+close_lift.py: error: unrecognized arguments: --instruction Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.

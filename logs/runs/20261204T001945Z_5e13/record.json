@@ -1,0 +1,110 @@
+{
+ "schema": "langgrasp-run/1",
+ "run_id": "20261204T001945Z_5e13",
+ "started_utc": "2026-12-04T00:19:45+00:00",
+ "script_name": "close_lift.py",
+ "instruction": "Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+ "scene_meta": {
+  "stamp": 1796343585.3041918,
+  "K": [
+   [
+    643.273193359375,
+    0.0,
+    642.115966796875
+   ],
+   [
+    0.0,
+    642.6090087890625,
+    365.2928771972656
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "dist": [
+   -0.05368427187204361,
+   0.06379257887601852,
+   -0.0007979869260452688,
+   0.0012379206018522382,
+   -0.020517628639936447
+  ],
+  "T_base_cam": [
+   [
+    0.8765733479799795,
+    -0.38689018185972046,
+    0.28624317073377087,
+    -0.1673822965661769
+   ],
+   [
+    -0.4795938043662116,
+    -0.7517944462453143,
+    0.4525426978841282,
+    -0.4167189681209356
+   ],
+   [
+    0.040111699349619376,
+    -0.5339673190142388,
+    -0.8445531089280485,
+    0.46057219712936986
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "joints": {
+   "Shoulder_Rotation": -0.039883500485026674,
+   "Shoulder_Pitch": -0.0227790541277827,
+   "Elbow": 0.4405702609969923,
+   "Wrist_Pitch": 1.0568028197494053,
+   "Wrist_Roll": 0.08436894333371026
+  },
+  "rgb_shape": [
+   720,
+   1280,
+   3
+  ],
+  "depth_valid_frac": 0.7903667534722222
+ },
+ "calibration": {
+  "file": "/home/duame/.ros/so_arm_handeye.json",
+  "present": true,
+  "sha256_12": "a539a09c4f7c",
+  "modified_utc": "2026-12-03T23:16:37+00:00",
+  "method": "wide sweep + reprojection LSQ (4 Dec 2026)",
+  "n_samples": 41,
+  "heldout_marker_mm_median": 4.803960557172133,
+  "joint_offsets_deg": {
+   "Shoulder_Pitch": 2.298371962177994,
+   "Elbow": 0.8092227841048047,
+   "Wrist_Pitch": 7.815966349165603,
+   "Wrist_Roll": -90.0
+  }
+ },
+ "files": [
+  "rgb.png",
+  "depth.npy",
+  "meta.json",
+  "script_stderr.txt"
+ ],
+ "_dir": "/mnt/e/code/Github/CP-OneShot-v1/logs/runs/20261204T001945Z_5e13",
+ "status": "no_targets",
+ "failure_reason": "close_lift.py: error: unrecognized arguments: --instruction Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.",
+ "updated_utc": "2026-12-04T01:23:14+00:00",
+ "script": {
+  "returncode": 2,
+  "seconds": 0.12,
+  "valid": null,
+  "validation": null,
+  "error": null,
+  "stdout": "",
+  "stderr": "usage: close_lift.py [-h] [--scene SCENE] [--out OUT]\nclose_lift.py: error: unrecognized arguments: --instruction Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.\n"
+ },
+ "drift": {
+  "checked": false
+ }
+}

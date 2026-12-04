@@ -1,0 +1,49 @@
+{
+ "instruction": "Pick up the conical item on the left of the square and then pick it up by the orange handle.",
+ "decision": {
+  "accepted": false,
+  "reason": "Target object did not match any detected candidate",
+  "confidence": 0.0,
+  "best": null,
+  "n_candidates_raw": 0,
+  "n_candidates_feasible": 0,
+  "score_spread": 0.0,
+  "instruction": "Pick up the conical item on the left of the square and then pick it up by the orange handle.",
+  "constraints": [
+   "pick up by the orange handle"
+  ],
+  "grip_effort_scale": 1.0,
+  "alpha": 0.5,
+  "beta": 0.5,
+  "threshold": 1.0,
+  "schema_version": "1.0",
+  "timings_ms": {
+   "parse": 2940.2348630001143,
+   "detect": 645.5861960002949,
+   "disambiguate": 9229.404603999683,
+   "decide": 0.012556999536172953
+  }
+ },
+ "model_recipe": {
+  "parser": "gemini-3.5-flash-lite",
+  "detector": "IDEA-Research/grounding-dino-tiny",
+  "segmenter": "facebook/sam2.1-hiera-tiny",
+  "scorer": "openai/clip-vit-base-patch32",
+  "geometry": "so-arm100-measured-2026-12-02",
+  "grounding": "verified-instance-and-part-mask-contrastive-v2"
+ },
+ "task": {
+  "raw_instruction": "Pick up the conical item on the left of the square and then pick it up by the orange handle.",
+  "target_object": "the conical item on the left of the square",
+  "action": "pick",
+  "target_part": "orange handle",
+  "avoid_part": null,
+  "constraints": [
+   "pick up by the orange handle"
+  ]
+ },
+ "detection": null,
+ "rejections": [],
+ "n_ranked": 0,
+ "object": null
+}

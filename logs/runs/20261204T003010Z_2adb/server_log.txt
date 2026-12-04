@@ -1,0 +1,4 @@
+00:30:10  running close_lift.py: 'Ja.'
+00:30:10  script FAILED (exit 2) after 0.2s
+00:30:23  [voice] heard: 'douleur douleur'
+00:30:23  captured 1280x720, depth valid 80%

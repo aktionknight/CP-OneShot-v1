@@ -1,0 +1,6 @@
+00:20:33  running close_lift.py: 'Go to rest position. Then try to pick up the wheel that is present on the table and put it on the right side of the given marker.'
+00:20:33  script FAILED (exit 2) after 0.1s
+00:21:04  saved ml_semantic_grasp.py
+00:21:07  saved ml_semantic_grasp.py
+00:21:08  saved ml_semantic_grasp.py
+00:21:09  captured 1280x720, depth valid 79%
